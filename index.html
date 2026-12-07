@@ -393,20 +393,6 @@ html[dir="rtl"] .chat{transform-origin:bottom left}
           <div class="field"><label for="fEmail" data-i18n="fEmail">Email</label><input id="fEmail" name="email" type="email" autocomplete="email" maxlength="120" required dir="ltr"><div class="err" data-i18n="eEmail">Please enter a valid email.</div></div>
         </div>
         <div class="field">
-          <label for="fTopic" data-i18n="fTopic">Topic</label>
-          <select id="fTopic" name="topic">
-            <option value="" data-i18n="o0">Choose a topic (optional)</option>
-            <option value="Booking" data-i18n="o1">Booking & tickets</option>
-            <option value="Change or cancellation" data-i18n="o2">Change or cancellation</option>
-            <option value="Refund" data-i18n="o3">Refund</option>
-            <option value="Flight delay or cancellation" data-i18n="o4">Flight delay or cancellation</option>
-            <option value="Baggage" data-i18n="o5">Baggage</option>
-            <option value="Payment" data-i18n="o6">Payment</option>
-            <option value="Visa & documents" data-i18n="o7">Visa & documents</option>
-            <option value="Other" data-i18n="o8">Other</option>
-          </select>
-        </div>
-        <div class="field">
           <label for="fMsg" data-i18n="fMsg">How can we help?</label>
           <textarea id="fMsg" name="message" maxlength="2000" required></textarea>
           <span class="counter" id="counter">0 / 2000</span>
@@ -489,9 +475,8 @@ const T = {
     s1:'Our system reads your message and sorts it by topic and urgency.', s2:'Simple questions are answered right away from our help center.',
     s3:'Anything sensitive, like refunds or urgent travel problems, is handled by a member of our team.',
     slaH:'1 hour', slaHl:'Urgent', slaM:'4 hours', slaMl:'Standard', slaL:'24 hours', slaLl:'General',
-    fName:'Full name', fEmail:'Email', fTopic:'Topic', fMsg:'How can we help?', eName:'Please enter your name.', eEmail:'Please enter a valid email.',
-    eMsg:'Please describe your request (at least 10 characters).', o0:'Choose a topic (optional)', o1:'Booking & tickets', o2:'Change or cancellation', o3:'Refund',
-    o4:'Flight delay or cancellation', o5:'Baggage', o6:'Payment', o7:'Visa & documents', o8:'Other',
+    fName:'Full name', fEmail:'Email', fMsg:'How can we help?', eName:'Please enter your name.', eEmail:'Please enter a valid email.',
+    eMsg:'Please describe your request (at least 10 characters).',
     privacy:'Never send full card numbers or passwords. We will never ask for them.', submit:'Submit ticket',
     okTitle:'Ticket received', okText:'Thank you. Our reply will arrive by email. Keep your reference number for any follow-up.', okNew:'Send another ticket',
     foot:'Graduation project demo, fictional company.', hint:'Need help? Chat with us 👋',
@@ -520,9 +505,8 @@ const T = {
     s1:'السيستم بيقرا رسالتك ويصنفها حسب الموضوع ودرجة الاستعجال.', s2:'الأسئلة البسيطة بتترد فوراً من مركز المساعدة.',
     s3:'أي حاجة حساسة زي الاسترداد أو مشاكل السفر العاجلة بيتعامل معاها حد من فريقنا.',
     slaH:'ساعة', slaHl:'عاجل', slaM:'٤ ساعات', slaMl:'عادي', slaL:'٢٤ ساعة', slaLl:'استفسار عام',
-    fName:'الاسم بالكامل', fEmail:'البريد الإلكتروني', fTopic:'الموضوع', fMsg:'إزاي نقدر نساعدك؟', eName:'من فضلك اكتب اسمك.', eEmail:'من فضلك اكتب إيميل صحيح.',
-    eMsg:'من فضلك اشرح طلبك (١٠ حروف على الأقل).', o0:'اختار الموضوع (اختياري)', o1:'الحجز والتذاكر', o2:'تعديل أو إلغاء', o3:'استرداد',
-    o4:'تأخير أو إلغاء رحلة', o5:'الأمتعة', o6:'الدفع', o7:'التأشيرات والمستندات', o8:'أخرى',
+    fName:'الاسم بالكامل', fEmail:'البريد الإلكتروني', fMsg:'إزاي نقدر نساعدك؟', eName:'من فضلك اكتب اسمك.', eEmail:'من فضلك اكتب إيميل صحيح.',
+    eMsg:'من فضلك اشرح طلبك (١٠ حروف على الأقل).',
     privacy:'متبعتش رقم الكارت كامل أو كلمة السر. إحنا عمرنا ما هنطلبهم منك.', submit:'إرسال التذكرة',
     okTitle:'استلمنا تذكرتك', okText:'شكراً ليك. الرد هيوصلك على الإيميل. احتفظ بالرقم المرجعي لأي متابعة.', okNew:'إرسال تذكرة تانية',
     foot:'نموذج لمشروع تخرج، شركة غير حقيقية.', hint:'محتاج مساعدة؟ كلمنا 👋',
@@ -629,7 +613,7 @@ async function loadData() {
 }
 $('#status').addEventListener('click', () => { $('#status').textContent = 'CHECKING'; $('#status').className = 'badge'; loadData(); });
 $('#langBtn').addEventListener('click', () => { if (lastData) renderData(lastData); });
-setInterval(loadData, 30000);
+// No polling: refresh data only on page load or after a user action.
 
 /* ====================== TABS ====================== */
 function showTab(x) {
@@ -645,17 +629,17 @@ msg.addEventListener('input', () => counter.textContent = `${msg.value.length} /
 const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  const name = $('#fName').value.trim(), email = $('#fEmail').value.trim(), message = msg.value.trim(), topic = $('#fTopic').value;
+  const name = $('#fName').value.trim(), email = $('#fEmail').value.trim(), message = msg.value.trim();
   const checks = [[$('#fName'), name.length >= 2], [$('#fEmail'), emailOk(email)], [msg, message.length >= 10]];
   checks.forEach(([el, ok]) => el.closest('.field').classList.toggle('invalid', !ok));
   if (checks.some(([, ok]) => !ok) || $('#fHp').value) return;
   const btn = $('#submitBtn'), errBox = $('#formError');
   btn.disabled = true; btn.classList.add('loading'); errBox.classList.remove('show');
   try {
-    const r = await api({ action: 'form', channel: 'web_form', name, email, subject: topic, message });
+    const r = await api({ action: 'form', channel: 'web_form', name, email, message });
     $('#ticketId').textContent = `${t('ticket')}: ${r.ticket_id || '—'}`;
     $('#success').classList.add('show'); form.reset(); counter.textContent = '0 / 2000';
-    replay(r.execute, 'form · ' + (r.ticket_id || '')); setStatus(true); setTimeout(loadData, 4000); setTimeout(loadData, 15000);
+    replay(r.execute, 'form · ' + (r.ticket_id || '')); setStatus(true); loadData();
   } catch (err) { errBox.textContent = t('formErr'); errBox.classList.add('show'); setStatus(false); }
   finally { btn.disabled = false; btn.classList.remove('loading'); }
 });
@@ -710,7 +694,7 @@ async function send(text, answer, label) {
   chatInput.value = ''; chatInput.style.height = '';
   typing(true);
   try {
-    const r = await api({ action: 'chat', channel: 'web_chat', name: user.name, email: user.email, subject: '',
+    const r = await api({ action: 'chat', channel: 'web_chat', name: user.name, email: user.email,
       message: text || answer, ticket_id: ticketId, stage, answer: answer || '' });
     typing(false);
     if (r.ticket_id) ticketId = r.ticket_id;
