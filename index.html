@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rahhal Travel | Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ======================================================================
+   SETTINGS: put your ngrok webhook URL here (production URL, not /webhook-test/)
+   Leave empty to run in DEMO MODE (no requests are sent).
+   ====================================================================== */
+:root{
+  --navy:#0B1F3A; --navy-2:#12305A; --ink:#14223A; --muted:#5B6B82;
+  --sand:#F6F1E9; --sand-2:#EFE6D8; --line:#E3DACB; --white:#fff;
+  --gold:#E2A93B; --gold-2:#F3C66B; --orange:#F26B3A; --orange-2:#FF9A5C; --teal:#127C7A; --teal-2:#1FA3A0;
+  --ok:#1E8E5A; --err:#C2413A;
+  --radius:18px; --shadow:0 18px 50px -20px rgba(11,31,58,.35);
+  --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+html[lang="ar"]{ --font:'Cairo', system-ui, sans-serif; }
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);color:var(--ink);background:var(--sand);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.wrap{width:min(1160px,92%);margin-inline:auto}
+
+/* ---------- header ---------- */
+header{position:fixed;inset-block-start:0;inset-inline:0;z-index:50;transition:background .35s,box-shadow .35s,padding .35s;padding:18px 0}
+header.scrolled{background:rgba(11,31,58,.92);backdrop-filter:blur(10px);box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 0}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:1.25rem;letter-spacing:.2px}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--gold-2),var(--orange));display:grid;place-items:center;box-shadow:0 6px 18px rgba(226,169,59,.45)}
+.brand-mark svg{width:22px;height:22px}
+.brand small{display:block;font-weight:500;font-size:.68rem;opacity:.7;letter-spacing:1.5px;text-transform:uppercase;margin-top:-4px}
+html[lang="ar"] .brand small{letter-spacing:0}
+.nav-links{display:flex;gap:28px;color:rgba(255,255,255,.85);font-weight:500;font-size:.95rem}
+.nav-links a{position:relative;padding:4px 0}
+.nav-links a::after{content:"";position:absolute;inset-inline-start:0;bottom:-2px;height:2px;width:0;background:var(--orange);transition:width .3s}
+.nav-links a:hover::after{width:100%}
+.nav-actions{display:flex;align-items:center;gap:12px}
+.lang-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.85rem;transition:background .25s}
+.lang-btn:hover{background:rgba(255,255,255,.22)}
+.btn{display:inline-flex;align-items:center;gap:9px;border:0;border-radius:999px;padding:13px 24px;font-weight:700;font-size:.97rem;transition:transform .2s,box-shadow .25s,background .25s}
+.btn-gold{background:linear-gradient(135deg,var(--gold-2),var(--orange));color:#fff;box-shadow:0 10px 26px -8px rgba(242,107,58,.7)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 16px 30px -10px rgba(242,107,58,.85)}
+.btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn-ghost:hover{background:rgba(255,255,255,.2);transform:translateY(-2px)}
+.btn svg{width:18px;height:18px}
+html[dir="rtl"] .flip{transform:scaleX(-1)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:92vh;display:flex;align-items:center;color:#fff;overflow:hidden;
+  background:radial-gradient(1200px 600px at 80% 10%,rgba(31,163,160,.35),transparent 60%),
+             radial-gradient(900px 500px at 10% 90%,rgba(242,107,58,.28),transparent 60%),
+             linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 60%,#0E3B52 100%)}
+.hero::after{content:"";position:absolute;inset:auto 0 -1px 0;height:120px;background:var(--sand);clip-path:ellipse(75% 100% at 50% 100%)}
+.stars,.sky{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.stars span{position:absolute;border-radius:50%;background:#fff;opacity:.6;animation:twinkle 4s infinite ease-in-out}
+.stars span.big{box-shadow:0 0 8px 2px rgba(255,255,255,.55)}
+.stars span.warm{background:var(--orange-2);box-shadow:0 0 8px 2px rgba(255,154,92,.6)}
+.shoot{position:absolute;height:2px;width:140px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 70%,var(--orange-2));opacity:0;transform:rotate(-18deg);animation:shoot 7s linear infinite}
+.shoot.s2{animation-delay:2.6s;animation-duration:9s}.shoot.s3{animation-delay:5.1s;animation-duration:8s}
+@keyframes shoot{0%{opacity:0;translate:0 0}3%{opacity:1}12%{opacity:0;translate:-420px 140px}100%{opacity:0;translate:-420px 140px}}
+.fly{position:absolute;left:0;display:flex;align-items:center;opacity:.9;animation:fly linear infinite}
+.fly svg{width:26px;height:26px;transform:rotate(90deg);filter:drop-shadow(0 0 6px rgba(255,154,92,.6))}
+.fly i{display:block;height:2px;width:160px;margin-inline-end:-4px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55))}
+.fly.f1{top:22%;animation-duration:26s;animation-delay:-4s}
+.fly.f2{top:58%;animation-duration:34s;animation-delay:-18s;transform:scale(.7)}
+.fly.f2 svg{fill:var(--orange-2)}
+.fly.f3{top:80%;animation-duration:22s;animation-delay:-11s;transform:scale(.55)}
+.fly.f4{top:40%;animation-duration:40s;animation-delay:-30s;transform:scale(.45);opacity:.6}
+@keyframes fly{0%{translate:-220px 0}50%{translate:calc(50vw - 100px) -26px}100%{translate:calc(100vw + 40px) 0}}
+@keyframes twinkle{50%{opacity:.1}}
+.hero-grid{position:relative;z-index:3;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:110px 0 150px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:6px 14px;border-radius:999px;font-size:.85rem;font-weight:600;color:var(--gold-2)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:#3BD38A;box-shadow:0 0 0 0 rgba(59,211,138,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(59,211,138,0)}100%{box-shadow:0 0 0 0 rgba(59,211,138,0)}}
+.hero h1{font-size:clamp(2.2rem,4.6vw,3.7rem);line-height:1.12;margin:20px 0 18px;font-weight:800;letter-spacing:-.5px}
+html[lang="ar"] .hero h1{line-height:1.35;letter-spacing:0}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--orange-2),var(--gold-2) 55%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:1.12rem;color:rgba(255,255,255,.78);max-width:540px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
+.hero-stats{display:flex;gap:34px;margin-top:42px}
+.hero-stats b{display:block;font-size:1.6rem;color:#fff}
+.hero-stats span{font-size:.85rem;color:rgba(255,255,255,.65)}
+
+.globe{position:relative;aspect-ratio:1;max-width:460px;margin-inline:auto;width:100%}
+.globe .ring{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(255,255,255,.22);animation:spin 60s linear infinite}
+.globe .ring.r2{inset:12%;border-style:solid;border-color:rgba(255,255,255,.08);animation-duration:90s;animation-direction:reverse}
+.globe .core{position:absolute;inset:24%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2BB7B3,#127C7A 45%,#0B3E55 100%);box-shadow:inset -20px -30px 60px rgba(0,0,0,.35),0 30px 80px -20px rgba(31,163,160,.6)}
+.globe .core::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(0deg,transparent 0 22px,rgba(255,255,255,.07) 22px 23px),repeating-linear-gradient(90deg,transparent 0 22px,rgba(255,255,255,.07) 22px 23px);mask:radial-gradient(circle,#000 65%,transparent 72%)}
+.orbit{position:absolute;inset:0;animation:spin 14s linear infinite}
+.orbit .plane{position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(90deg);width:34px;height:34px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pin{position:absolute;background:#fff;color:var(--navy);border-radius:12px;padding:8px 12px;font-size:.8rem;font-weight:700;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px;animation:float 6s ease-in-out infinite}
+.pin small{display:block;font-weight:500;color:var(--muted);font-size:.7rem}
+.pin .dot{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:1rem}
+.pin.p1{top:12%;inset-inline-start:-4%}
+.pin.p2{bottom:16%;inset-inline-end:-6%;animation-delay:-3s}
+.pin.p3{bottom:2%;inset-inline-start:10%;animation-delay:-1.5s}
+@keyframes float{50%{transform:translateY(-12px)}}
+
+/* ---------- sections ---------- */
+section{padding:90px 0}
+.sec-head{text-align:center;max-width:640px;margin:0 auto 50px}
+.sec-head .tag{color:var(--orange);font-weight:700;font-size:.85rem;letter-spacing:2px;text-transform:uppercase}
+html[lang="ar"] .sec-head .tag{letter-spacing:0}
+.sec-head h2{font-size:clamp(1.8rem,3vw,2.5rem);color:var(--navy);margin:8px 0 12px;line-height:1.2}
+.sec-head p{color:var(--muted)}
+
+.topics{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.topic{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px;transition:transform .3s,box-shadow .3s,border-color .3s;cursor:pointer;position:relative;overflow:hidden}
+.topic::before{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:linear-gradient(90deg,var(--orange),var(--gold));transform:scaleX(0);transform-origin:left;transition:transform .35s}
+html[dir="rtl"] .topic::before{transform-origin:right}
+.topic:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:transparent}
+.topic:hover::before{transform:scaleX(1)}
+.topic .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--sand);font-size:1.4rem;margin-bottom:16px;transition:transform .3s}
+.topic:hover .ic{transform:rotate(-8deg) scale(1.08)}
+.topic h3{font-size:1.05rem;color:var(--navy);margin-bottom:6px}
+.topic p{font-size:.9rem;color:var(--muted)}
+
+/* ---------- contact ---------- */
+.contact{background:linear-gradient(180deg,var(--sand) 0%,var(--sand-2) 100%)}
+.contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:40px;align-items:start}
+.info-card{background:var(--navy);color:#fff;border-radius:24px;padding:36px;position:relative;overflow:hidden}
+.info-card::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(242,107,58,.4),transparent 70%);inset-block-end:-90px;inset-inline-end:-90px}
+.info-card h3{font-size:1.5rem;margin-bottom:10px}
+.info-card p{color:rgba(255,255,255,.72)}
+.steps{list-style:none;margin-top:28px;display:grid;gap:18px;position:relative;z-index:1}
+.steps li{display:flex;gap:14px;align-items:flex-start}
+.steps b{flex:0 0 34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--orange),var(--gold));display:grid;place-items:center;color:#fff}
+.steps span{color:rgba(255,255,255,.85);font-size:.95rem}
+.sla{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap;position:relative;z-index:1}
+.sla div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 14px;font-size:.82rem}
+.sla b{display:block;color:var(--gold-2);font-size:1rem}
+
+.form-card{background:#fff;border-radius:24px;padding:36px;box-shadow:var(--shadow);position:relative}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{margin-bottom:16px;position:relative}
+.field label{display:block;font-size:.85rem;font-weight:600;color:var(--navy);margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;font-family:inherit;font-size:.97rem;color:var(--ink);background:var(--sand);border:1.5px solid transparent;border-radius:12px;padding:13px 15px;transition:border-color .25s,background .25s,box-shadow .25s;outline:none}
+.field textarea{min-height:140px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 4px rgba(18,124,122,.12)}
+.field.invalid input,.field.invalid textarea{border-color:var(--err)}
+.err{color:var(--err);font-size:.78rem;margin-top:5px;display:none}
+.field.invalid .err{display:block}
+.counter{position:absolute;inset-inline-end:12px;bottom:10px;font-size:.72rem;color:var(--muted)}
+.hp{position:absolute;inset-inline-start:-9999px;opacity:0;height:0;width:0}
+.form-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:6px}
+.privacy{font-size:.8rem;color:var(--muted);max-width:330px;display:flex;gap:8px;align-items:flex-start}
+.privacy svg{flex:0 0 16px;width:16px;height:16px;margin-top:2px;color:var(--teal)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--orange);transform:translateY(-2px)}
+.btn[disabled]{opacity:.7;pointer-events:none}
+.spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;display:none}
+.loading .spinner{display:inline-block}
+.loading .btn-ic{display:none}
+
+.success{position:absolute;inset:0;background:#fff;border-radius:24px;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;animation:fadeIn .5s ease}
+.success.show{display:flex}
+.check{width:84px;height:84px;border-radius:50%;background:rgba(30,142,90,.1);display:grid;place-items:center;margin-bottom:20px}
+.check svg{width:44px;height:44px;stroke:var(--ok);stroke-width:3;fill:none;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .7s .2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.success h3{color:var(--navy);font-size:1.5rem;margin-bottom:8px}
+.success p{color:var(--muted);max-width:420px}
+.ticket-id{margin:18px 0 24px;background:var(--sand);border:1.5px dashed var(--line);border-radius:12px;padding:10px 18px;font-weight:700;color:var(--navy);direction:ltr}
+.form-error{display:none;background:#FCEDEC;color:var(--err);border-radius:12px;padding:12px 14px;font-size:.88rem;margin-bottom:16px}
+.form-error.show{display:block}
+
+footer{background:var(--navy);color:rgba(255,255,255,.65);padding:36px 0;font-size:.88rem}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.demo-badge{background:var(--gold);color:var(--navy);font-weight:700;font-size:.75rem;padding:4px 10px;border-radius:999px}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}
+
+/* ---------- chat ---------- */
+.chat-fab{position:fixed;inset-block-end:26px;inset-inline-end:26px;z-index:80;width:64px;height:64px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--teal),var(--teal-2));color:#fff;box-shadow:0 14px 34px -8px rgba(18,124,122,.7);display:grid;place-items:center;transition:transform .3s}
+.chat-fab:hover{transform:scale(1.07)}
+.chat-fab svg{width:28px;height:28px;transition:transform .3s,opacity .3s;position:absolute}
+.chat-fab .ic-close{opacity:0;transform:rotate(-90deg)}
+.chat-open .chat-fab .ic-chat{opacity:0;transform:rotate(90deg)}
+.chat-open .chat-fab .ic-close{opacity:1;transform:none}
+.chat-fab::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--teal-2);animation:ring 2.4s infinite}
+.chat-open .chat-fab::before{animation:none;opacity:0}
+@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+.chat-hint{position:fixed;inset-block-end:42px;inset-inline-end:102px;z-index:79;background:#fff;color:var(--navy);font-weight:600;font-size:.88rem;padding:10px 16px;border-radius:14px;box-shadow:var(--shadow);animation:hint .6s 1.6s both}
+.chat-open .chat-hint,.chat-hint.hide{display:none}
+@keyframes hint{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.chat{position:fixed;inset-block-end:104px;inset-inline-end:26px;z-index:80;width:380px;max-width:calc(100vw - 32px);height:560px;max-height:calc(100vh - 140px);background:#fff;border-radius:22px;box-shadow:0 30px 80px -20px rgba(11,31,58,.5);display:flex;flex-direction:column;overflow:hidden;transform-origin:bottom right;transform:scale(.85) translateY(20px);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s}
+html[dir="rtl"] .chat{transform-origin:bottom left}
+.chat-open .chat{transform:none;opacity:1;pointer-events:auto}
+.chat-head{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:18px 20px;display:flex;align-items:center;gap:12px}
+.avatar{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--gold),var(--gold-2));display:grid;place-items:center;position:relative}
+.avatar svg{width:22px;height:22px}
+.avatar::after{content:"";position:absolute;inset-block-end:-2px;inset-inline-end:-2px;width:12px;height:12px;border-radius:50%;background:#3BD38A;border:2px solid var(--navy)}
+.chat-head b{display:block;font-size:1rem}
+.chat-head small{color:rgba(255,255,255,.7);font-size:.78rem}
+.chat-body{flex:1;overflow-y:auto;padding:18px;background:var(--sand);display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.msg{max-width:84%;padding:11px 14px;border-radius:16px;font-size:.92rem;line-height:1.55;white-space:pre-wrap;word-wrap:break-word;animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.msg.bot{background:#fff;color:var(--ink);align-self:flex-start;border-end-start-radius:5px;box-shadow:0 2px 6px rgba(11,31,58,.06)}
+.msg.user{background:var(--teal);color:#fff;align-self:flex-end;border-end-end-radius:5px}
+.msg.note{align-self:center;background:transparent;color:var(--muted);font-size:.78rem;text-align:center;padding:4px}
+.msg .meta{display:block;direction:ltr;text-align:end;margin-top:6px;font-size:.72rem;color:var(--muted)}
+.msg.user .meta{color:rgba(255,255,255,.75)}
+.typing{align-self:flex-start;background:#fff;border-radius:16px;border-end-start-radius:5px;padding:13px 16px;display:flex;gap:5px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bounce 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{background:#fff;border:1.5px solid var(--line);color:var(--navy);border-radius:999px;padding:7px 12px;font-size:.82rem;font-weight:600;transition:border-color .2s,background .2s}
+.chip:hover{border-color:var(--teal);background:#F1FAF9}
+
+.chat-intro{padding:20px;display:grid;gap:12px;background:#fff;border-top:1px solid var(--line)}
+.chat-intro p{font-size:.88rem;color:var(--muted)}
+.chat-intro input{font-family:inherit;font-size:.93rem;background:var(--sand);border:1.5px solid transparent;border-radius:12px;padding:11px 13px;outline:none;width:100%}
+.chat-intro input:focus{border-color:var(--teal);background:#fff}
+.chat-intro .btn{justify-content:center}
+.chat-foot{display:none;padding:12px;border-top:1px solid var(--line);background:#fff;gap:8px;align-items:flex-end}
+.chat-ready .chat-foot{display:flex}
+.chat-ready .chat-intro{display:none}
+.chat-foot textarea{flex:1;font-family:inherit;font-size:.93rem;resize:none;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;max-height:110px;outline:none;transition:border-color .2s}
+.chat-foot textarea:focus{border-color:var(--teal)}
+.send{width:44px;height:44px;border-radius:13px;border:0;background:var(--navy);color:#fff;display:grid;place-items:center;transition:background .2s,transform .2s;flex:0 0 44px}
+.send:hover{background:var(--teal)}
+.send[disabled]{opacity:.5;pointer-events:none}
+.send svg{width:19px;height:19px}
+
+
+/* ---------- console (inline chat + execution + tables) ---------- */
+.console{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:stretch}
+.cpanel{background:#fff;border-radius:22px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-height:640px;position:relative}
+.cpanel .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;font-weight:700;font-size:.95rem}
+.cpanel .ph small{font-size:.7rem;letter-spacing:1px;opacity:.75}
+.tabs{display:flex;gap:6px}
+.tab{font-family:inherit;font-weight:700;font-size:.82rem;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff}
+.tab.act{background:linear-gradient(135deg,var(--gold-2),var(--orange));border-color:transparent}
+.badge{font-family:inherit;font-weight:700;font-size:.72rem;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff}
+.badge.on{background:var(--ok);border-color:var(--ok)}.badge.off{background:var(--err);border-color:var(--err)}
+.pane{display:flex;flex-direction:column;flex:1;min-height:0}.pane[hidden]{display:none}
+.cpanel .chat-body{flex:1;min-height:360px;max-height:520px}
+.pane .form-card{box-shadow:none;border-radius:0;padding:24px;flex:1;overflow:auto}
+.qa{display:none;gap:8px;flex-wrap:wrap;padding:10px 14px;background:#fff;border-top:1px solid var(--line)}.qa.show{display:flex}
+.qa button{font-family:inherit;font-weight:700;font-size:.85rem;padding:9px 16px;border-radius:999px;border:1.5px solid var(--teal);background:#F1FAF9;color:var(--navy)}
+.qa button:hover{background:var(--teal);color:#fff}
+.log{background:#0e0907;color:#cdbba5;font:12.5px/1.75 ui-monospace,Menlo,Consolas,monospace;flex:1;overflow-y:auto;padding:14px;direction:ltr;text-align:left}
+.ln .t{color:#7d6a58}.ln.ok b{color:#7ee2a8}.ln i{font-style:normal;color:#a8957f}.ln.off{opacity:.4}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:26px 0 18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}.kpi b{display:block;font-size:1.5rem;color:var(--navy)}.kpi span{font-size:.82rem;color:var(--muted)}
+.tt{color:var(--navy);margin-bottom:10px}
+.tw{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+.tw table{width:100%;border-collapse:collapse;font-size:.88rem}.tw th,.tw td{padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:start}
+.tw th{color:var(--muted);font-size:.75rem}.tw tr:last-child td{border-bottom:0}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.75rem;font-weight:700;background:var(--sand-2);color:var(--muted)}
+.pill.g{background:#D6F2E2;color:#14804A}.pill.r{background:#FBDCDC;color:#B32525}.pill.y{background:#FDEBC6;color:#8A5200}
+@media (max-width:980px){.console{grid-template-columns:1fr}.cpanel{min-height:560px}}
+
+/* responsive */
+@media (max-width:980px){
+  .hero-grid,.contact-grid{grid-template-columns:1fr}
+  .globe{max-width:340px;margin-top:10px}
+  .topics{grid-template-columns:repeat(2,1fr)}
+  .nav-links{display:none}
+}
+@media (max-width:560px){
+  .row{grid-template-columns:1fr}
+  .topics{grid-template-columns:1fr}
+  .hero-stats{gap:20px}
+  .form-card,.info-card{padding:26px}
+  .chat{inset-inline-end:16px;inset-block-end:96px}
+  .chat-fab{inset-inline-end:16px;inset-block-end:18px}
+  .chat-hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap nav">
+    <a href="#" class="brand">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="#0B1F3A"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></span>
+      <span><span data-i18n="brand">Rahhal Travel</span><small data-i18n="brandSub">Support Center</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#help" data-i18n="navHelp">Help topics</a>
+      <a href="#contact" data-i18n="navContact">Contact us</a>
+      <a href="#" data-open-chat data-i18n="navChat">Live chat</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="lang-btn" id="langBtn" aria-label="Switch language">العربية</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="sky" aria-hidden="true">
+    <span class="shoot" style="top:10%;left:78%"></span>
+    <span class="shoot s2" style="top:30%;left:58%"></span>
+    <span class="shoot s3" style="top:6%;left:40%"></span>
+    <div class="fly f1"><i></i><svg viewBox="0 0 24 24" fill="#fff"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+    <div class="fly f2"><i></i><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+    <div class="fly f3"><i></i><svg viewBox="0 0 24 24" fill="#F3C66B"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+    <div class="fly f4"><i></i><svg viewBox="0 0 24 24" fill="#fff"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+  </div>
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <span class="eyebrow"><i></i><span data-i18n="eyebrow">Support team online</span></span>
+      <h1><span data-i18n="heroA">Your journey,</span> <em data-i18n="heroB">our priority.</em></h1>
+      <p class="lead" data-i18n="heroLead">Questions about a booking, a flight, your baggage or a payment? Chat with us now or send a ticket, and we’ll take it from there.</p>
+      <div class="hero-cta">
+        <button class="btn btn-gold" data-open-chat>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span data-i18n="ctaChat">Start a live chat</span>
+        </button>
+        <a href="#contact" class="btn btn-ghost">
+          <span data-i18n="ctaForm">Send a ticket</span>
+          <svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div><b>24/7</b><span data-i18n="stat1">Ticket intake</span></div>
+        <div><b data-i18n="stat2v">2 languages</b><span data-i18n="stat2">Arabic & English</span></div>
+        <div><b data-i18n="stat3v">&lt; 1 hr</b><span data-i18n="stat3">Urgent cases</span></div>
+      </div>
+    </div>
+    <div class="globe reveal d2" aria-hidden="true">
+      <div class="ring"></div><div class="ring r2"></div>
+      <div class="core"></div>
+      <div class="orbit"><svg class="plane" viewBox="0 0 24 24" fill="#F3C66B"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+      <div class="pin p1"><span class="dot" style="background:#FFF4DE">✈️</span><span>CAI → IST<small data-i18n="pin1">On time</small></span></div>
+      <div class="pin p2"><span class="dot" style="background:#E5F6F5">🏨</span><span data-i18n="pin2a">Hotel confirmed<small data-i18n="pin2">Check-in 2 PM</small></span></div>
+      <div class="pin p3"><span class="dot" style="background:#EEF0FB">🧳</span><span data-i18n="pin3a">Bag allowance<small data-i18n="pin3">23 kg included</small></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="help">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="tag" data-i18n="helpTag">How can we help?</span>
+      <h2 data-i18n="helpTitle">Popular help topics</h2>
+      <p data-i18n="helpLead">Pick a topic to ask our assistant instantly, or describe your issue in the form below.</p>
+    </div>
+    <div class="topics">
+      <div class="topic reveal" data-ask="qBooking"><div class="ic">🎫</div><h3 data-i18n="t1">Bookings & e-tickets</h3><p data-i18n="t1p">Status, confirmation emails and booking numbers.</p></div>
+      <div class="topic reveal d1" data-ask="qChange"><div class="ic">🔁</div><h3 data-i18n="t2">Changes & cancellations</h3><p data-i18n="t2p">Change dates, fix names or understand cancellation rules.</p></div>
+      <div class="topic reveal d2" data-ask="qBaggage"><div class="ic">🧳</div><h3 data-i18n="t3">Baggage</h3><p data-i18n="t3p">Allowance, extra weight, and lost or damaged bags.</p></div>
+      <div class="topic reveal d3" data-ask="qPay"><div class="ic">💳</div><h3 data-i18n="t4">Payments</h3><p data-i18n="t4p">Payment methods, installments and failed payments.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="tag" data-i18n="liveTag">Live support</span><h2 data-i18n="liveTitle">Chat or send a ticket</h2><p data-i18n="liveLead">Everything you send runs through our n8n workflow. Watch it happen on the right.</p></div>
+    <div class="console reveal">
+      <div class="cpanel">
+        <div class="ph"><div class="tabs"><button type="button" class="tab act" id="tabChat" data-i18n="tabChat">Live chat</button><button type="button" class="tab" id="tabForm" data-i18n="tabForm">Ticket form</button></div><button type="button" class="badge" id="status">CHECKING</button></div>
+        <div class="pane" id="paneChat">
+          <div class="chat-body" id="chatBody" aria-live="polite"></div>
+          <div class="qa" id="qa"></div>
+          <form class="chat-intro" id="chatIntro" novalidate>
+            <p data-i18n="introText">Before we start, tell us who you are.</p>
+            <input id="cName" maxlength="80" autocomplete="name" data-i18n-ph="phName" placeholder="Your name">
+            <input id="cEmail" type="email" maxlength="120" autocomplete="email" dir="ltr" data-i18n-ph="phEmail" placeholder="Your email">
+            <button class="btn btn-primary" type="submit" data-i18n="introBtn">Start chat</button>
+          </form>
+          <form class="chat-foot" id="chatForm">
+            <textarea id="chatInput" rows="1" maxlength="1000" data-i18n-ph="phMsg" placeholder="Type your message…"></textarea>
+            <button class="send" id="sendBtn" type="submit" aria-label="Send"><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+          </form>
+        </div>
+        <div class="pane" id="paneForm" hidden>
+          <div class="form-card">
+      <div class="form-error" id="formError" role="alert"></div>
+      <form id="ticketForm" novalidate>
+        <div class="row">
+          <div class="field"><label for="fName" data-i18n="fName">Full name</label><input id="fName" name="name" autocomplete="name" maxlength="80" required><div class="err" data-i18n="eName">Please enter your name.</div></div>
+          <div class="field"><label for="fEmail" data-i18n="fEmail">Email</label><input id="fEmail" name="email" type="email" autocomplete="email" maxlength="120" required dir="ltr"><div class="err" data-i18n="eEmail">Please enter a valid email.</div></div>
+        </div>
+        <div class="field">
+          <label for="fTopic" data-i18n="fTopic">Topic</label>
+          <select id="fTopic" name="topic">
+            <option value="" data-i18n="o0">Choose a topic (optional)</option>
+            <option value="Booking" data-i18n="o1">Booking & tickets</option>
+            <option value="Change or cancellation" data-i18n="o2">Change or cancellation</option>
+            <option value="Refund" data-i18n="o3">Refund</option>
+            <option value="Flight delay or cancellation" data-i18n="o4">Flight delay or cancellation</option>
+            <option value="Baggage" data-i18n="o5">Baggage</option>
+            <option value="Payment" data-i18n="o6">Payment</option>
+            <option value="Visa & documents" data-i18n="o7">Visa & documents</option>
+            <option value="Other" data-i18n="o8">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fMsg" data-i18n="fMsg">How can we help?</label>
+          <textarea id="fMsg" name="message" maxlength="2000" required></textarea>
+          <span class="counter" id="counter">0 / 2000</span>
+          <div class="err" data-i18n="eMsg">Please describe your request (at least 10 characters).</div>
+        </div>
+        <input class="hp" type="text" name="website" id="fHp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="form-foot">
+          <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-i18n="privacy">Never send full card numbers or passwords. We will never ask for them.</span></p>
+          <button class="btn btn-primary" type="submit" id="submitBtn">
+            <span class="spinner"></span>
+            <span data-i18n="submit">Submit ticket</span>
+            <svg class="btn-ic flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+          </button>
+        </div>
+      </form>
+      <div class="success" id="success" role="status">
+        <div class="check"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-17"/></svg></div>
+        <h3 data-i18n="okTitle">Ticket received</h3>
+        <p data-i18n="okText">Thank you. Our reply will arrive by email. Keep your reference number for any follow-up.</p>
+        <div class="ticket-id" id="ticketId">T-000</div>
+        <button class="btn btn-primary" id="newTicket" type="button" data-i18n="okNew">Send another ticket</button>
+      </div>
+    </div>
+        </div>
+      </div>
+      <div class="cpanel">
+        <div class="ph"><span data-i18n="execTitle">⚙️ n8n execution</span><small id="runState">IDLE</small></div>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <h3 class="tt" data-i18n="tTitle">📊 Latest tickets</h3>
+    <div class="tw" id="tTickets"></div>
+    <div style="margin-top:40px"><div class="info-card reveal">
+      <h3 data-i18n="infoTitle">What happens next?</h3>
+      <p data-i18n="infoLead">Every message becomes a support ticket with its own reference number.</p>
+      <ol class="steps">
+        <li><b>1</b><span data-i18n="s1">Our system reads your message and sorts it by topic and urgency.</span></li>
+        <li><b>2</b><span data-i18n="s2">Simple questions are answered right away from our help center.</span></li>
+        <li><b>3</b><span data-i18n="s3">Anything sensitive, like refunds or urgent travel problems, is handled by a member of our team.</span></li>
+      </ol>
+      <div class="sla">
+        <div><b data-i18n="slaH">1 hour</b><span data-i18n="slaHl">Urgent</span></div>
+        <div><b data-i18n="slaM">4 hours</b><span data-i18n="slaMl">Standard</span></div>
+        <div><b data-i18n="slaL">24 hours</b><span data-i18n="slaLl">General</span></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> <span data-i18n="brand">Rahhal Travel</span>. <span data-i18n="foot">Graduation project demo, fictional company.</span></span>
+    <span class="demo-badge" id="demoBadge" hidden>DEMO MODE</span>
+  </div>
+</footer>
+
+<script>
+/* ====================== SETTINGS ====================== */
+const CONFIG = {
+  // Your ngrok production URL, e.g. 'https://abcd-1234.ngrok-free.app/webhook/support-ticket'
+  WEBHOOK_URL: 'https://handshake-turbojet-recent.ngrok-free.dev/webhook/support-ticket',
+  TIMEOUT_MS: 90000          // the AI agent can take a while
+};
+const DEMO = !CONFIG.WEBHOOK_URL;
+
+/* ====================== TEXT (EN / AR) ====================== */
+const T = {
+  en: {
+    brand:'Rahhal Travel', brandSub:'Support Center', navHelp:'Help topics', navContact:'Contact us', navChat:'Live chat',
+    eyebrow:'Support team online', heroA:'Your journey,', heroB:'our priority.',
+    heroLead:'Questions about a booking, a flight, your baggage or a payment? Chat with us now or send a ticket, and we’ll take it from there.',
+    ctaChat:'Start a live chat', ctaForm:'Send a ticket', stat1:'Ticket intake', stat2v:'2 languages', stat2:'Arabic & English', stat3v:'< 1 hr', stat3:'Urgent cases',
+    pin1:'On time', pin2a:'Hotel confirmed', pin2:'Check-in 2 PM', pin3a:'Bag allowance', pin3:'23 kg included',
+    helpTag:'How can we help?', helpTitle:'Popular help topics', helpLead:'Pick a topic to ask our assistant instantly, or describe your issue in the form below.',
+    t1:'Bookings & e-tickets', t1p:'Status, confirmation emails and booking numbers.', t2:'Changes & cancellations', t2p:'Change dates, fix names or understand cancellation rules.',
+    t3:'Baggage', t3p:'Allowance, extra weight, and lost or damaged bags.', t4:'Payments', t4p:'Payment methods, installments and failed payments.',
+    qBooking:'How do I check my booking status?', qChange:'How can I change the date of my flight?', qBaggage:'How much is excess baggage?', qPay:'What payment methods do you accept?',
+    infoTitle:'What happens next?', infoLead:'Every message becomes a support ticket with its own reference number.',
+    s1:'Our system reads your message and sorts it by topic and urgency.', s2:'Simple questions are answered right away from our help center.',
+    s3:'Anything sensitive, like refunds or urgent travel problems, is handled by a member of our team.',
+    slaH:'1 hour', slaHl:'Urgent', slaM:'4 hours', slaMl:'Standard', slaL:'24 hours', slaLl:'General',
+    fName:'Full name', fEmail:'Email', fTopic:'Topic', fMsg:'How can we help?', eName:'Please enter your name.', eEmail:'Please enter a valid email.',
+    eMsg:'Please describe your request (at least 10 characters).', o0:'Choose a topic (optional)', o1:'Booking & tickets', o2:'Change or cancellation', o3:'Refund',
+    o4:'Flight delay or cancellation', o5:'Baggage', o6:'Payment', o7:'Visa & documents', o8:'Other',
+    privacy:'Never send full card numbers or passwords. We will never ask for them.', submit:'Submit ticket',
+    okTitle:'Ticket received', okText:'Thank you. Our reply will arrive by email. Keep your reference number for any follow-up.', okNew:'Send another ticket',
+    foot:'Graduation project demo, fictional company.', hint:'Need help? Chat with us 👋',
+    chatTitle:'Rahhal Assistant', chatSub:'Usually replies in seconds',
+    introText:'Before we start, tell us who you are. If a colleague needs to follow up, we’ll reply by email.',
+    phName:'Your name', phEmail:'Your email', phMsg:'Type your message…', introBtn:'Start chat',
+    greet:n=>`Hi ${n}! 👋 I’m the Rahhal assistant. Ask me about bookings, changes, baggage, payments or visas.`,
+    quick:['Where is my e-ticket?','Baggage allowance','Payment methods'],
+    received:id=>`Thanks, your request is with our support team. A colleague will reply to your email shortly.`,
+    netErr:'Sorry, we couldn’t reach our support system. Please try again, or use the contact form.',
+    formErr:'Sorry, your ticket could not be sent. Please check your connection and try again.',
+    ticket:'Ticket', demoNote:'Demo mode: no webhook connected, replies are simulated.',
+    langBtn:'العربية', topicPrefix:'Topic'
+  },
+  ar: {
+    brand:'رحّال للسياحة', brandSub:'مركز الدعم', navHelp:'موضوعات المساعدة', navContact:'تواصل معنا', navChat:'محادثة مباشرة',
+    eyebrow:'فريق الدعم متاح الآن', heroA:'رحلتك،', heroB:'أولويتنا.',
+    heroLead:'عندك سؤال عن حجز أو رحلة أو شنطة أو دفع؟ كلمنا في الشات دلوقتي أو ابعت تذكرة، وإحنا هنتابع معاك.',
+    ctaChat:'ابدأ محادثة', ctaForm:'ابعت تذكرة', stat1:'استقبال التذاكر', stat2v:'لغتين', stat2:'عربي وإنجليزي', stat3v:'أقل من ساعة', stat3:'للحالات العاجلة',
+    pin1:'في الميعاد', pin2a:'الفندق متأكد', pin2:'الدخول ٢ الظهر', pin3a:'وزن الشنطة', pin3:'٢٣ كجم مشمولة',
+    helpTag:'إزاي نقدر نساعدك؟', helpTitle:'أشهر موضوعات المساعدة', helpLead:'اختار موضوع واسأل المساعد فوراً، أو اكتب مشكلتك في الفورم تحت.',
+    t1:'الحجوزات والتذاكر', t1p:'حالة الحجز وإيميل التأكيد ورقم الحجز.', t2:'التعديل والإلغاء', t2p:'تغيير التاريخ أو تصحيح الاسم أو قواعد الإلغاء.',
+    t3:'الأمتعة', t3p:'الوزن المسموح والوزن الزيادة والشنط المفقودة أو التالفة.', t4:'الدفع', t4p:'وسائل الدفع والتقسيط ومشاكل الدفع.',
+    qBooking:'إزاي أعرف حالة حجزي؟', qChange:'إزاي أغيّر تاريخ الرحلة؟', qBaggage:'وزن الشنطة الزيادة بكام؟', qPay:'إيه وسائل الدفع المتاحة؟',
+    infoTitle:'إيه اللي هيحصل بعد كده؟', infoLead:'كل رسالة بتتحول لتذكرة دعم برقم مرجعي خاص بيها.',
+    s1:'السيستم بيقرا رسالتك ويصنفها حسب الموضوع ودرجة الاستعجال.', s2:'الأسئلة البسيطة بتترد فوراً من مركز المساعدة.',
+    s3:'أي حاجة حساسة زي الاسترداد أو مشاكل السفر العاجلة بيتعامل معاها حد من فريقنا.',
+    slaH:'ساعة', slaHl:'عاجل', slaM:'٤ ساعات', slaMl:'عادي', slaL:'٢٤ ساعة', slaLl:'استفسار عام',
+    fName:'الاسم بالكامل', fEmail:'البريد الإلكتروني', fTopic:'الموضوع', fMsg:'إزاي نقدر نساعدك؟', eName:'من فضلك اكتب اسمك.', eEmail:'من فضلك اكتب إيميل صحيح.',
+    eMsg:'من فضلك اشرح طلبك (١٠ حروف على الأقل).', o0:'اختار الموضوع (اختياري)', o1:'الحجز والتذاكر', o2:'تعديل أو إلغاء', o3:'استرداد',
+    o4:'تأخير أو إلغاء رحلة', o5:'الأمتعة', o6:'الدفع', o7:'التأشيرات والمستندات', o8:'أخرى',
+    privacy:'متبعتش رقم الكارت كامل أو كلمة السر. إحنا عمرنا ما هنطلبهم منك.', submit:'إرسال التذكرة',
+    okTitle:'استلمنا تذكرتك', okText:'شكراً ليك. الرد هيوصلك على الإيميل. احتفظ بالرقم المرجعي لأي متابعة.', okNew:'إرسال تذكرة تانية',
+    foot:'نموذج لمشروع تخرج، شركة غير حقيقية.', hint:'محتاج مساعدة؟ كلمنا 👋',
+    chatTitle:'مساعد رحّال', chatSub:'بيرد عادةً في ثواني',
+    introText:'قبل ما نبدأ عرّفنا بنفسك. لو حد من زملائنا محتاج يتابع، هنرد عليك على الإيميل.',
+    phName:'اسمك', phEmail:'إيميلك', phMsg:'اكتب رسالتك…', introBtn:'ابدأ المحادثة',
+    greet:n=>`أهلاً ${n}! 👋 أنا مساعد رحّال. اسألني عن الحجوزات أو التعديل أو الأمتعة أو الدفع أو التأشيرات.`,
+    quick:['فين التذكرة الإلكترونية؟','وزن الشنطة المسموح','وسائل الدفع'],
+    received:id=>`شكراً، طلبك وصل لفريق الدعم. حد من زملائنا هيرد عليك على الإيميل قريب.`,
+    netErr:'آسفين، مقدرناش نوصل لنظام الدعم. جرّب تاني أو استخدم فورم التواصل.',
+    formErr:'آسفين، التذكرة متبعتتش. اتأكد من الاتصال وجرّب تاني.',
+    ticket:'تذكرة', demoNote:'وضع تجريبي: مفيش ويب هوك متوصل، والردود تجريبية.',
+    langBtn:'English', topicPrefix:'الموضوع'
+  }
+};
+Object.assign(T.en, {liveTag:'Live support', liveTitle:'Chat or send a ticket', liveLead:'Everything you send runs through our n8n workflow. Watch it happen on the right.', tabChat:'Live chat', tabForm:'Ticket form', execTitle:'⚙️ n8n execution', tTitle:'📊 Latest tickets', kl:'Tickets|Open|Closed|Auto replies|Human|Senior', th:'Ticket|Created|Channel|Category|Urgency|Sentiment|Handling|Status|SLA', yes:'Yes ✅', no:'No ❌', moreYes:'Yes, I have another question', moreNo:'No, thanks', noTickets:'No tickets yet'});
+Object.assign(T.ar, {liveTag:'دعم مباشر', liveTitle:'كلمنا في الشات أو ابعت تذكرة', liveLead:'كل رسالة بتعدي على الـ workflow بتاعنا في n8n. شوف اللي بيحصل على الشمال.', tabChat:'محادثة مباشرة', tabForm:'فورم التذكرة', execTitle:'⚙️ تنفيذ n8n', tTitle:'📊 آخر التذاكر', kl:'التذاكر|مفتوحة|مقفولة|ردود تلقائية|فريق الدعم|سينيور', th:'التذكرة|الوقت|القناة|التصنيف|الاستعجال|الشعور|المعالجة|الحالة|SLA', yes:'أيوه ✅', no:'لأ ❌', moreYes:'أيوه، عندي سؤال تاني', moreNo:'لأ، شكراً', noTickets:'مفيش تذاكر لسه'});
+let lang = 'en';
+try { lang = localStorage.getItem('rahhal_lang') || (navigator.language || '').startsWith('ar') && 'ar' || 'en'; } catch (e) {}
+const t = k => T[lang][k];
+
+function applyLang() {
+  const html = document.documentElement;
+  html.lang = lang; html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = T[lang][el.dataset.i18n];
+    if (typeof v !== 'string') return;
+    // keep a nested <small> (brand / pins) intact
+    const small = el.querySelector(':scope > small');
+    if (small) { el.firstChild.nodeType === 3 ? el.firstChild.textContent = v : el.prepend(document.createTextNode(v)); }
+    else el.textContent = v;
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = T[lang][el.dataset.i18nPh]);
+  document.getElementById('langBtn').textContent = t('langBtn');
+  document.title = `${t('brand')} | ${t('brandSub')}`;
+  try { localStorage.setItem('rahhal_lang', lang); } catch (e) {}
+}
+document.getElementById('langBtn').addEventListener('click', () => { lang = lang === 'en' ? 'ar' : 'en'; applyLang(); });
+
+/* ====================== API ====================== */
+const sessionId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())).replace(/-/g, '').slice(0, 16);
+async function api(payload, ms) {
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), ms || CONFIG.TIMEOUT_MS);
+  try {
+    const res = await fetch(CONFIG.WEBHOOK_URL, { method: 'POST', cache: 'no-store', signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
+      body: JSON.stringify({ ...payload, sessionId, language: lang, page: location.href }) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    let d = await res.json(); if (Array.isArray(d)) d = d[0] || {};
+    return d;
+  } finally { clearTimeout(timer); }
+}
+const $ = s => document.querySelector(s);
+const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const hms = () => new Date().toLocaleTimeString([], { hour12: false });
+
+/* ====================== EXECUTION PANEL ====================== */
+let runs = 0, token = 0;
+async function replay(list, title) {
+  const my = ++token, log = $('#log'); runs++; $('#runState').textContent = 'RUNNING'; log.replaceChildren();
+  const h0 = mk('div', 'ln'); h0.append(mk('span', 't', '# run ' + runs + ' · ' + title)); log.append(h0);
+  let bits = '';
+  for (const s of (list || [])) {
+    if (my !== token) return;
+    const on = s.done === 1; bits += on ? '1' : '0';
+    const l = mk('div', 'ln ' + (on ? 'ok' : 'off'));
+    l.append(mk('span', 't', on ? '[' + hms() + '] ' : '           '), mk('b', null, (on ? '✔ ' : '· ') + s.node), mk('i', null, '  ' + (on ? 1 : 0)));
+    log.append(l); log.scrollTop = 1e9; if (on) await sleep(110);
+  }
+  if (my !== token) return;
+  const f = mk('div', 'ln'); f.append(mk('span', 't', 'bits ' + bits)); log.append(f); log.scrollTop = 1e9; $('#runState').textContent = 'DONE';
+}
+
+/* ====================== STATUS + TABLES ====================== */
+let online = false, busy = false, lastData = null;
+function setStatus(on) {
+  online = on; const s = $('#status'); s.textContent = on ? 'ONLINE' : 'OFFLINE'; s.className = 'badge ' + (on ? 'on' : 'off');
+  $('#sendBtn').disabled = busy || !on; $('#chatInput').disabled = !on;
+  if (!on && !busy) $('#runState').textContent = 'OFFLINE'; else if (on && $('#runState').textContent === 'OFFLINE') $('#runState').textContent = 'IDLE';
+}
+const PILL = { open: 'y', closed: 'g', angry: 'r', negative: 'y', high: 'r', medium: 'y', Senior: 'r', 'auto reply': 'g', 'chat auto': 'y' };
+function renderData(d) {
+  const k = d.kpis || {}, labels = t('kl').split('|');
+  const vals = [k.total, k.open, k.closed, k.auto, k.human, k.senior];
+  $('#kpis').replaceChildren(...labels.map((l, i) => { const x = mk('div', 'kpi'); x.append(mk('b', null, vals[i] ?? 0), mk('span', null, l)); return x; }));
+  const tb = mk('table'), hr = mk('tr'); t('th').split('|').forEach(x => hr.append(mk('th', null, x))); tb.append(hr);
+  const rows = d.tickets || [];
+  if (!rows.length) { const tr = mk('tr'); tr.append(mk('td', null, t('noTickets'))); tb.append(tr); }
+  rows.forEach(r => {
+    const tr = mk('tr');
+    [r.ticket_id, r.created_at, r.channel, r.category, r.urgency, r.sentiment, r.handling, r.status, r.sla_deadline].forEach((v, i) => {
+      const td = mk('td');
+      if ([4, 5, 6, 7].includes(i) && v) td.append(mk('span', 'pill ' + (PILL[v] || ''), v)); else td.textContent = v || '';
+      tr.append(td);
+    });
+    tb.append(tr);
+  });
+  $('#tTickets').replaceChildren(tb);
+}
+async function loadData() {
+  try { const d = await api({ action: 'data' }, 20000); if (!d || d.ok !== true) throw new Error('bad'); lastData = d; renderData(d); setStatus(true); }
+  catch (e) { setStatus(false); }
+}
+$('#status').addEventListener('click', () => { $('#status').textContent = 'CHECKING'; $('#status').className = 'badge'; loadData(); });
+$('#langBtn').addEventListener('click', () => { if (lastData) renderData(lastData); });
+setInterval(loadData, 30000);
+
+/* ====================== TABS ====================== */
+function showTab(x) {
+  $('#paneChat').hidden = x !== 'chat'; $('#paneForm').hidden = x !== 'form';
+  $('#tabChat').classList.toggle('act', x === 'chat'); $('#tabForm').classList.toggle('act', x === 'form');
+}
+$('#tabChat').onclick = () => showTab('chat'); $('#tabForm').onclick = () => showTab('form');
+const goChat = () => { showTab('chat'); $('#contact').scrollIntoView({ behavior: 'smooth' }); };
+
+/* ====================== FORM (one ticket per message) ====================== */
+const form = $('#ticketForm'), msg = $('#fMsg'), counter = $('#counter');
+msg.addEventListener('input', () => counter.textContent = `${msg.value.length} / 2000`);
+const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('#fName').value.trim(), email = $('#fEmail').value.trim(), message = msg.value.trim(), topic = $('#fTopic').value;
+  const checks = [[$('#fName'), name.length >= 2], [$('#fEmail'), emailOk(email)], [msg, message.length >= 10]];
+  checks.forEach(([el, ok]) => el.closest('.field').classList.toggle('invalid', !ok));
+  if (checks.some(([, ok]) => !ok) || $('#fHp').value) return;
+  const btn = $('#submitBtn'), errBox = $('#formError');
+  btn.disabled = true; btn.classList.add('loading'); errBox.classList.remove('show');
+  try {
+    const r = await api({ action: 'form', channel: 'web_form', name, email, subject: topic, message });
+    $('#ticketId').textContent = `${t('ticket')}: ${r.ticket_id || '—'}`;
+    $('#success').classList.add('show'); form.reset(); counter.textContent = '0 / 2000';
+    replay(r.execute, 'form · ' + (r.ticket_id || '')); setStatus(true); setTimeout(loadData, 4000); setTimeout(loadData, 15000);
+  } catch (err) { errBox.textContent = t('formErr'); errBox.classList.add('show'); setStatus(false); }
+  finally { btn.disabled = false; btn.classList.remove('loading'); }
+});
+form.querySelectorAll('input,textarea').forEach(el => el.addEventListener('input', () => el.closest('.field')?.classList.remove('invalid')));
+$('#newTicket').addEventListener('click', () => $('#success').classList.remove('show'));
+
+/* ====================== CHAT (whole chat = one ticket) ====================== */
+const body = document.body, chatBody = $('#chatBody'), chatInput = $('#chatInput'), sendBtn = $('#sendBtn'), qa = $('#qa');
+let user = null, ticketId = '', stage = 'none', pendingQuestion = '';
+function addMsg(type, text, meta) {
+  const el = mk('div', 'msg ' + type, text); el.dir = 'auto';
+  if (meta) el.append(mk('span', 'meta', meta));
+  chatBody.append(el); chatBody.scrollTop = chatBody.scrollHeight; return el;
+}
+function typing(on) {
+  let el = $('#typing');
+  if (on && !el) { el = mk('div', 'typing'); el.id = 'typing'; el.innerHTML = '<i></i><i></i><i></i>'; chatBody.append(el); chatBody.scrollTop = chatBody.scrollHeight; }
+  if (!on && el) el.remove();
+}
+const time = () => new Date().toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+function showQA(kind) {
+  qa.replaceChildren(); qa.classList.remove('show'); if (!kind) return;
+  const opts = kind === 'help' ? [[t('yes'), 'yes'], [t('no'), 'no']] : [[t('moreYes'), 'yes'], [t('moreNo'), 'no']];
+  opts.forEach(([label, ans]) => { const b = mk('button', null, label); b.type = 'button'; b.onclick = () => send('', ans, label); qa.append(b); });
+  qa.classList.add('show');
+}
+document.querySelectorAll('[data-open-chat]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); goChat(); }));
+document.querySelectorAll('[data-ask]').forEach(c => c.addEventListener('click', () => {
+  goChat(); const q = t(c.dataset.ask); if (user) send(q); else pendingQuestion = q;
+}));
+$('#chatIntro').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('#cName'), m = $('#cEmail'), okN = n.value.trim().length >= 2, okE = emailOk(m.value.trim());
+  n.style.borderColor = okN ? '' : 'var(--err)'; m.style.borderColor = okE ? '' : 'var(--err)';
+  if (!okN || !okE) return;
+  user = { name: n.value.trim(), email: m.value.trim() };
+  body.classList.add('chat-ready');
+  addMsg('bot', t('greet')(user.name.split(' ')[0]));
+  if (pendingQuestion) { send(pendingQuestion); pendingQuestion = ''; }
+  else {
+    const chips = mk('div', 'chips');
+    t('quick').forEach(q => { const b = mk('button', 'chip', q); b.type = 'button'; b.onclick = () => { chips.remove(); send(q); }; chips.append(b); });
+    chatBody.append(chips);
+  }
+  chatInput.focus();
+});
+async function send(text, answer, label) {
+  text = (text || '').trim();
+  if ((!text && !answer) || busy || !user || !online) return;
+  busy = true; sendBtn.disabled = true; showQA(''); $('.chips')?.remove();
+  addMsg('user', answer ? label : text, time());
+  chatInput.value = ''; chatInput.style.height = '';
+  typing(true);
+  try {
+    const r = await api({ action: 'chat', channel: 'web_chat', name: user.name, email: user.email, subject: '',
+      message: text || answer, ticket_id: ticketId, stage, answer: answer || '' });
+    typing(false);
+    if (r.ticket_id) ticketId = r.ticket_id;
+    if (r.stage) stage = r.stage;
+    addMsg('bot', r.output || t('netErr'), (r.ticket_id ? `${t('ticket')} ${r.ticket_id} · ` : '') + time());
+    showQA(r.buttons);
+    replay(r.execute, 'chat · ' + (r.action || 'reply'));
+    setStatus(true); loadData();
+  } catch (err) { typing(false); addMsg('bot', t('netErr')); setStatus(false); }
+  finally { busy = false; sendBtn.disabled = !online; chatInput.focus(); }
+}
+$('#chatForm').addEventListener('submit', e => { e.preventDefault(); send(chatInput.value); });
+chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(chatInput.value); } });
+chatInput.addEventListener('input', () => { chatInput.style.height = 'auto'; chatInput.style.height = Math.min(chatInput.scrollHeight, 110) + 'px'; });
+setStatus(false); loadData();
+
+/* ====================== UI EFFECTS ====================== */
+const header = document.getElementById('top');
+const onScroll = () => header.classList.toggle('scrolled', scrollY > 30);
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+const stars = document.getElementById('stars');
+for (let i = 0; i < 110; i++) {
+  const s = document.createElement('span'), r = Math.random();
+  const size = r > .93 ? 3.5 : r > .75 ? 2.5 : 1.5;
+  if (r > .93) s.className = Math.random() > .5 ? 'big warm' : 'big';
+  s.style.cssText = `top:${Math.random() * 85}%;left:${Math.random() * 100}%;width:${size}px;height:${size}px;animation-delay:${-Math.random() * 4}s;animation-duration:${3 + Math.random() * 4}s`;
+  stars.appendChild(s);
+}
+document.getElementById('yr').textContent = new Date().getFullYear();
+document.getElementById('demoBadge').hidden = true;
+applyLang();
+</script>
+</body>
+</html>
