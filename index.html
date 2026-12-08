@@ -556,8 +556,8 @@ const T = {
     langBtn:'English', topicPrefix:'الموضوع'
   }
 };
-Object.assign(T.en, {liveTag:'Live support', liveTitle:'Chat or send a ticket', liveLead:'Everything you send runs through our n8n workflow. Watch it happen on the right.', tabChat:'Live chat', tabForm:'Ticket form', newChat:'🆕 New chat', resetDemo:'🔄 Reset Demo', newChatNote:'Started a new conversation — your next message will open a new ticket.', viewLog:'💬 View', execTitle:'⚙️ n8n execution', tTitle:'📊 Latest tickets', kl:'Tickets|Open|Closed|Auto replies|Human|Senior|Avg Auto Time', th:'Ticket|Created|Channel|Category|Urgency|Sentiment|Handling|Status|Web-Chat / Reply|SLA', yes:'Yes ✅', no:'No ❌', moreYes:'Yes, I have another question', moreNo:'No, thanks', seniorYes:'Yes, connect me ✅', seniorNo:'No, continue here', noTickets:'No tickets yet'});
-Object.assign(T.ar, {liveTag:'دعم مباشر', liveTitle:'كلمنا في الشات أو ابعت تذكرة', liveLead:'كل رسالة بتعدي على الـ workflow بتاعنا في n8n. شوف اللي بيحصل على الشمال.', tabChat:'محادثة مباشرة', tabForm:'فورم التذكرة', newChat:'🆕 محادثة جديدة', resetDemo:'🔄 تصفير الديمو', newChatNote:'تم بدء محادثة جديدة — رسالتك القادمة هتفتح تذكرة جديدة.', viewLog:'💬 عرض', execTitle:'⚙️ تنفيذ n8n', tTitle:'📊 آخر التذاكر', kl:'التذاكر|مفتوحة|مقفولة|ردود تلقائية|فريق الدعم|سينيور|متوسط الرد الآلي', th:'التذكرة|الوقت|القناة|التصنيف|الاستعجال|الشعور|المعالجة|الحالة|محادثة الشات / الرد|SLA', yes:'أيوه ✅', no:'لأ ❌', moreYes:'أيوه، عندي سؤال تاني', moreNo:'لأ، شكراً', seniorYes:'أيوه، حولني لزميل مختص ✅', seniorNo:'لأ، كمل هنا', noTickets:'مفيش تذاكر لسه'});
+Object.assign(T.en, {liveTag:'Live support', liveTitle:'Chat or send a ticket', liveLead:'Everything you send runs through our n8n workflow. Watch it happen on the right.', tabChat:'Live chat', tabForm:'Ticket form', newChat:'🆕 New chat', resetDemo:'🔄 Reset Demo', newChatNote:'Started a new conversation — your next message will open a new ticket.', viewLog:'💬 View', execTitle:'⚙️ n8n execution', tTitle:'📊 Latest tickets', kl:'Tickets|Open|Closed|Auto replies|Human|Senior|Avg Auto Time', th:'Ticket|Created|Channel|Name|Email|Category|Urgency|Sentiment|Handling|Status|Web-Chat / Reply|SLA', yes:'Yes ✅', no:'No ❌', moreYes:'Yes, I have another question', moreNo:'No, thanks', seniorYes:'Yes, connect me ✅', seniorNo:'No, continue here', noTickets:'No tickets yet'});
+Object.assign(T.ar, {liveTag:'دعم مباشر', liveTitle:'كلمنا في الشات أو ابعت تذكرة', liveLead:'كل رسالة بتعدي على الـ workflow بتاعنا في n8n. شوف اللي بيحصل على الشمال.', tabChat:'محادثة مباشرة', tabForm:'فورم التذكرة', newChat:'🆕 محادثة جديدة', resetDemo:'🔄 تصفير الديمو', newChatNote:'تم بدء محادثة جديدة — رسالتك القادمة هتفتح تذكرة جديدة.', viewLog:'💬 عرض', execTitle:'⚙️ تنفيذ n8n', tTitle:'📊 آخر التذاكر', kl:'التذاكر|مفتوحة|مقفولة|ردود تلقائية|فريق الدعم|سينيور|متوسط الرد الآلي', th:'التذكرة|الوقت|القناة|الاسم|الإيميل|التصنيف|الاستعجال|الشعور|المعالجة|الحالة|محادثة الشات / الرد|SLA', yes:'أيوه ✅', no:'لأ ❌', moreYes:'أيوه، عندي سؤال تاني', moreNo:'لأ، شكراً', seniorYes:'أيوه، حولني لزميل مختص ✅', seniorNo:'لأ، كمل هنا', noTickets:'مفيش تذاكر لسه'});
 let lang = 'en';
 try { lang = localStorage.getItem('rahhal_lang') || (navigator.language || '').startsWith('ar') && 'ar' || 'en'; } catch (e) {}
 const t = k => T[lang][k];
@@ -655,7 +655,7 @@ function refreshDemoTable() {
 const PILL = {
   open: 'y', closed: 'g', angry: 'r', negative: 'y', positive: 'g',
   high: 'r', medium: 'y', low: 'g',
-  Senior: 'r', 'Human Rejected': 'r', 'Pending Review': 'y', 'Awaiting senior consent': 'y',
+  Senior: 'r', 'Human Rejected': 'r', 'Pending Review': 'y', 'Pending...': 'y', 'Awaiting senior consent': 'y',
   'Human Accepted': 'b', 'Human Rewrote': 'b',
   'auto reply': 'g', auto: 'g', 'chat auto': 'y',
   web_chat: 'b', web_form: 'p', gmail: 'y', email: 'y'
@@ -677,19 +677,33 @@ function renderData(d) {
     const tr = mk('tr');
     const normCh = r.channel === 'email' ? 'gmail' : (r.channel || '');
     const logText = r.web_chat || r.reply || '';
-    [r.ticket_id, r.created_at, normCh, r.category, r.urgency, r.sentiment, r.handling, r.status, logText, r.sla_deadline].forEach((v, i) => {
+    const cols = [
+      r.ticket_id,
+      r.created_at,
+      normCh,
+      r.customer_name || '—',
+      r.customer_email || '—',
+      r.category || '—',
+      r.urgency,
+      r.sentiment,
+      r.handling,
+      r.status,
+      logText,
+      r.sla_deadline || '—'
+    ];
+    cols.forEach((v, i) => {
       const td = mk('td');
-      if (i === 8) {
+      if (i === 10) {
         if (logText) {
           const btn = mk('button', 'view-btn', t('viewLog'));
           btn.type = 'button';
           btn.onclick = () => openTranscript(r.ticket_id, normCh, logText);
           td.append(btn);
         } else td.textContent = '—';
-      } else if ([2, 4, 5, 6, 7].includes(i) && v) {
+      } else if ([2, 6, 7, 8, 9].includes(i) && v) {
         td.append(mk('span', 'pill ' + (PILL[v] || ''), v));
       } else {
-        td.textContent = v || '';
+        td.textContent = v || '—';
       }
       tr.append(td);
     });
@@ -734,32 +748,56 @@ const goChat = () => { showTab('chat'); $('#contact').scrollIntoView({ behavior:
 const form = $('#ticketForm'), msg = $('#fMsg'), counter = $('#counter');
 msg.addEventListener('input', () => counter.textContent = `${msg.value.length} / 2000`);
 const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-form.addEventListener('submit', async e => {
+form.addEventListener('submit', e => {
   e.preventDefault();
   const name = $('#fName').value.trim(), email = $('#fEmail').value.trim(), message = msg.value.trim();
   const checks = [[$('#fName'), name.length >= 2], [$('#fEmail'), emailOk(email)], [msg, message.length >= 10]];
   checks.forEach(([el, ok]) => el.closest('.field').classList.toggle('invalid', !ok));
   if (checks.some(([, ok]) => !ok) || $('#fHp').value) return;
-  const btn = $('#submitBtn'), errBox = $('#formError');
-  btn.disabled = true; btn.classList.add('loading'); errBox.classList.remove('show');
-  try {
-    const r = await api({ action: 'form', channel: 'web_form', name, email, message }, 15000);
-    $('#ticketId').textContent = `${t('ticket')}: ${r.ticket_id || '—'}`;
-    $('#success').classList.add('show'); form.reset(); counter.textContent = '0 / 2000';
-    upsertDemoTicket({
-      ticket_id: r.ticket_id || ('T-' + Date.now()),
-      created_at: r.created_at || new Date().toLocaleTimeString([], { hour12: false }),
-      channel: 'web_form',
-      category: '', urgency: '', sentiment: '',
-      handling: r.handling || 'received',
-      status: r.status || 'open',
-      reply: message,
-      sla_deadline: ''
-    });
-    replay(r.execute, 'form · ' + (r.ticket_id || ''));
-    setStatus(true);
-  } catch (err) { errBox.textContent = t('formErr'); errBox.classList.add('show'); }
-  finally { btn.disabled = false; btn.classList.remove('loading'); }
+  const errBox = $('#formError');
+  errBox.classList.remove('show');
+
+  // 1. Instantly show "Ticket received" AND insert initial open row (with Name & Email) into the website table
+  const localTicketId = 'T-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+  const nowIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19) + '+02:00';
+  $('#ticketId').textContent = `${t('ticket')}: ${localTicketId}`;
+  $('#success').classList.add('show');
+  form.reset();
+  counter.textContent = '0 / 2000';
+
+  upsertDemoTicket({
+    ticket_id: localTicketId,
+    created_at: nowIso,
+    channel: 'web_form',
+    customer_name: name,
+    customer_email: email,
+    category: '—',
+    urgency: '',
+    sentiment: '',
+    handling: 'Pending...',
+    status: 'open',
+    reply: '',
+    sla_deadline: '—'
+  });
+  replay([
+    { node: 'Webhook', done: 1 },
+    { node: 'Open a ticket (status: open)', done: 1 },
+    { node: 'Classify & Support Agent (running...)', done: 0 }
+  ], 'form · ' + localTicketId);
+
+  // 2. When the n8n workflow finishes, update the exact row in the website table with the real classification & reply!
+  api({ action: 'form', channel: 'web_form', ticket_id: localTicketId, name, email, message }, 95000)
+    .then(r => {
+      if (r && r.ticket) {
+        upsertDemoTicket({
+          ...r.ticket,
+          customer_name: r.ticket.customer_name || name,
+          customer_email: r.ticket.customer_email || email
+        });
+      }
+      if (r && r.execute) replay(r.execute, 'form · ' + localTicketId);
+    })
+    .catch(() => {});
 });
 form.querySelectorAll('input,textarea').forEach(el => el.addEventListener('input', () => el.closest('.field')?.classList.remove('invalid')));
 $('#newTicket').addEventListener('click', () => $('#success').classList.remove('show'));
@@ -816,6 +854,26 @@ async function send(text, answer, label) {
   addMsg('user', answer ? label : text, time());
   chatInput.value = ''; chatInput.style.height = '';
   typing(true);
+  const isNewChatTicket = (!ticketId || stage === 'none' || stage === 'ended' || stage === 'ask_more') && !answer;
+  if (isNewChatTicket) {
+    ticketId = 'T-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+    stage = 'none';
+    const nowIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19) + '+02:00';
+    upsertDemoTicket({
+      ticket_id: ticketId,
+      created_at: nowIso,
+      channel: 'web_chat',
+      customer_name: user.name,
+      customer_email: user.email,
+      category: '—',
+      urgency: '',
+      sentiment: '',
+      handling: 'Pending...',
+      status: 'open',
+      web_chat: `[${hms().slice(0,5)}] 👤 Customer: ${text}`,
+      sla_deadline: '—'
+    });
+  }
   try {
     const r = await api({ action: 'chat', channel: 'web_chat', name: user.name, email: user.email,
       message: text || answer, ticket_id: ticketId, stage, answer: answer || '' });
@@ -824,7 +882,13 @@ async function send(text, answer, label) {
     if (r.stage) stage = r.stage;
     addMsg('bot', r.output || t('netErr'), (r.ticket_id ? `${t('ticket')} ${r.ticket_id} · ` : '') + time());
     showQA(r.buttons, r.language);
-    if (r.ticket) upsertDemoTicket(r.ticket);
+    if (r.ticket) {
+      upsertDemoTicket({
+        ...r.ticket,
+        customer_name: r.ticket.customer_name || user.name,
+        customer_email: r.ticket.customer_email || user.email
+      });
+    }
     replay(r.execute, 'chat · ' + (r.action || 'reply'));
     setStatus(true);
   } catch (err) { typing(false); addMsg('bot', t('netErr')); }
@@ -894,6 +958,28 @@ $('#chatModal').addEventListener('click', e => { if (e.target.id === 'chatModal'
 setStatus(false, true);
 refreshDemoTable();
 checkStatus(false);
+
+// Silently sync ONLY open Slack-Review / Senior tickets from the current demo session (0 calls when none are pending!)
+setInterval(async () => {
+  if (!online || busy) return;
+  const pendingIds = demoTickets
+    .filter(x => x.status === 'open' && ['Pending Review', 'Senior', 'Human Rejected'].includes(x.handling))
+    .map(x => x.ticket_id);
+  if (!pendingIds.length) return;
+  try {
+    const res = await fetch(CONFIG.STATUS_WEBHOOK_URL, {
+      method: 'POST', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
+      body: JSON.stringify({ action: 'sync', ticket_ids: pendingIds })
+    });
+    if (!res.ok) return;
+    const d = await res.json();
+    if (d && Array.isArray(d.updates)) {
+      d.updates.forEach(u => { if (u && u.ticket_id) upsertDemoTicket(u); });
+    }
+  } catch (e) {}
+}, 6000);
+
 
 /* ====================== UI EFFECTS ====================== */
 const header = document.getElementById('top');
