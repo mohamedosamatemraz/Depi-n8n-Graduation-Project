@@ -387,7 +387,7 @@ html[dir="rtl"] .chat{transform-origin:bottom left}
     <div class="sec-head reveal"><span class="tag" data-i18n="liveTag">Live support</span><h2 data-i18n="liveTitle">Chat or send a ticket</h2><p data-i18n="liveLead">Everything you send runs through our n8n workflow. Watch it happen on the right.</p></div>
     <div class="console reveal">
       <div class="cpanel">
-        <div class="ph"><div class="tabs"><button type="button" class="tab act" id="tabChat" data-i18n="tabChat">Live chat</button><button type="button" class="tab" id="tabForm" data-i18n="tabForm">Ticket form</button></div><div class="ph-actions"><button type="button" class="mini-btn" id="newChatBtn" data-i18n="newChat" hidden>🆕 New chat</button><button type="button" class="mini-btn" id="cfgBtn" title="Configure n8n Webhook URL">🔗 Webhook</button><button type="button" class="badge" id="status">CHECKING</button></div></div><div class="url-bar" id="urlBar"><input id="urlInput" type="url" placeholder="https://your-ngrok-domain.ngrok-free.dev/webhook/support-ticket"><button type="button" class="mini-btn" id="urlSave">Save</button></div>
+        <div class="ph"><div class="tabs"><button type="button" class="tab act" id="tabChat" data-i18n="tabChat">Live chat</button><button type="button" class="tab" id="tabForm" data-i18n="tabForm">Ticket form</button></div><div class="ph-actions"><button type="button" class="mini-btn" id="newChatBtn" data-i18n="newChat" hidden>🆕 New chat</button><button type="button" class="mini-btn" id="resetDemoBtn" data-i18n="resetDemo" title="Reset Demo">🔄 Reset Demo</button><button type="button" class="mini-btn" id="cfgBtn" title="Configure Chat/Form Webhook URL">🔗 Webhook</button><button type="button" class="mini-btn" id="statusCfgBtn" title="Configure Online Status Webhook URL">📡 Status URL</button><button type="button" class="badge" id="status" title="Click to refresh connection">CHECKING</button></div></div><div class="url-bar" id="urlBar"><input id="urlInput" type="url" placeholder="https://your-ngrok-domain.ngrok-free.dev/webhook/support-ticket"><button type="button" class="mini-btn" id="urlSave">Save</button></div><div class="url-bar" id="statusUrlBar"><input id="statusUrlInput" type="url" placeholder="https://your-ngrok-domain.ngrok-free.dev/webhook/support-status"><button type="button" class="mini-btn" id="statusUrlSave">Save</button></div>
         <div class="pane" id="paneChat">
           <div class="chat-body" id="chatBody" aria-live="polite"></div>
           <div class="qa" id="qa"></div>
@@ -479,12 +479,17 @@ html[dir="rtl"] .chat{transform-origin:bottom left}
 <script>
 /* ====================== SETTINGS ====================== */
 const DEFAULT_WEBHOOK_URL = 'https://handshake-turbojet-recent.ngrok-free.dev/webhook/support-ticket';
-let savedUrl = '';
-try { savedUrl = localStorage.getItem('rahhal_webhook_url') || ''; } catch (e) {}
+const DEFAULT_STATUS_WEBHOOK_URL = 'https://handshake-turbojet-recent.ngrok-free.dev/webhook/support-status';
+let savedUrl = '', savedStatusUrl = '';
+try {
+  savedUrl = localStorage.getItem('rahhal_webhook_url') || '';
+  savedStatusUrl = localStorage.getItem('rahhal_status_webhook_url') || '';
+} catch (e) {}
+const deriveStatusUrl = u => String(u || '').replace(/\/support-ticket\b/, '/support-status');
 const CONFIG = {
-  // Your ngrok production URL, e.g. 'https://abcd-1234.ngrok-free.app/webhook/support-ticket'
   WEBHOOK_URL: savedUrl || DEFAULT_WEBHOOK_URL,
-  TIMEOUT_MS: 90000          // the AI agent can take a while
+  STATUS_WEBHOOK_URL: savedStatusUrl || (savedUrl ? deriveStatusUrl(savedUrl) : DEFAULT_STATUS_WEBHOOK_URL),
+  TIMEOUT_MS: 90000
 };
 const DEMO = !CONFIG.WEBHOOK_URL;
 
@@ -551,8 +556,8 @@ const T = {
     langBtn:'English', topicPrefix:'الموضوع'
   }
 };
-Object.assign(T.en, {liveTag:'Live support', liveTitle:'Chat or send a ticket', liveLead:'Everything you send runs through our n8n workflow. Watch it happen on the right.', tabChat:'Live chat', tabForm:'Ticket form', newChat:'🆕 New chat', newChatNote:'Started a new conversation — your next message will open a new ticket.', viewLog:'💬 View', execTitle:'⚙️ n8n execution', tTitle:'📊 Latest tickets', kl:'Tickets|Open|Closed|Auto replies|Human|Senior|Avg Auto Time', th:'Ticket|Created|Channel|Category|Urgency|Sentiment|Handling|Status|Web-Chat / Reply|SLA', yes:'Yes ✅', no:'No ❌', moreYes:'Yes, I have another question', moreNo:'No, thanks', seniorYes:'Yes, connect me ✅', seniorNo:'No, continue here', noTickets:'No tickets yet'});
-Object.assign(T.ar, {liveTag:'دعم مباشر', liveTitle:'كلمنا في الشات أو ابعت تذكرة', liveLead:'كل رسالة بتعدي على الـ workflow بتاعنا في n8n. شوف اللي بيحصل على الشمال.', tabChat:'محادثة مباشرة', tabForm:'فورم التذكرة', newChat:'🆕 محادثة جديدة', newChatNote:'تم بدء محادثة جديدة — رسالتك القادمة هتفتح تذكرة جديدة.', viewLog:'💬 عرض', execTitle:'⚙️ تنفيذ n8n', tTitle:'📊 آخر التذاكر', kl:'التذاكر|مفتوحة|مقفولة|ردود تلقائية|فريق الدعم|سينيور|متوسط الرد الآلي', th:'التذكرة|الوقت|القناة|التصنيف|الاستعجال|الشعور|المعالجة|الحالة|محادثة الشات / الرد|SLA', yes:'أيوه ✅', no:'لأ ❌', moreYes:'أيوه، عندي سؤال تاني', moreNo:'لأ، شكراً', seniorYes:'أيوه، حولني لزميل مختص ✅', seniorNo:'لأ، كمل هنا', noTickets:'مفيش تذاكر لسه'});
+Object.assign(T.en, {liveTag:'Live support', liveTitle:'Chat or send a ticket', liveLead:'Everything you send runs through our n8n workflow. Watch it happen on the right.', tabChat:'Live chat', tabForm:'Ticket form', newChat:'🆕 New chat', resetDemo:'🔄 Reset Demo', newChatNote:'Started a new conversation — your next message will open a new ticket.', viewLog:'💬 View', execTitle:'⚙️ n8n execution', tTitle:'📊 Latest tickets', kl:'Tickets|Open|Closed|Auto replies|Human|Senior|Avg Auto Time', th:'Ticket|Created|Channel|Category|Urgency|Sentiment|Handling|Status|Web-Chat / Reply|SLA', yes:'Yes ✅', no:'No ❌', moreYes:'Yes, I have another question', moreNo:'No, thanks', seniorYes:'Yes, connect me ✅', seniorNo:'No, continue here', noTickets:'No tickets yet'});
+Object.assign(T.ar, {liveTag:'دعم مباشر', liveTitle:'كلمنا في الشات أو ابعت تذكرة', liveLead:'كل رسالة بتعدي على الـ workflow بتاعنا في n8n. شوف اللي بيحصل على الشمال.', tabChat:'محادثة مباشرة', tabForm:'فورم التذكرة', newChat:'🆕 محادثة جديدة', resetDemo:'🔄 تصفير الديمو', newChatNote:'تم بدء محادثة جديدة — رسالتك القادمة هتفتح تذكرة جديدة.', viewLog:'💬 عرض', execTitle:'⚙️ تنفيذ n8n', tTitle:'📊 آخر التذاكر', kl:'التذاكر|مفتوحة|مقفولة|ردود تلقائية|فريق الدعم|سينيور|متوسط الرد الآلي', th:'التذكرة|الوقت|القناة|التصنيف|الاستعجال|الشعور|المعالجة|الحالة|محادثة الشات / الرد|SLA', yes:'أيوه ✅', no:'لأ ❌', moreYes:'أيوه، عندي سؤال تاني', moreNo:'لأ، شكراً', seniorYes:'أيوه، حولني لزميل مختص ✅', seniorNo:'لأ، كمل هنا', noTickets:'مفيش تذاكر لسه'});
 let lang = 'en';
 try { lang = localStorage.getItem('rahhal_lang') || (navigator.language || '').startsWith('ar') && 'ar' || 'en'; } catch (e) {}
 const t = k => T[lang][k];
@@ -610,12 +615,42 @@ async function replay(list, title) {
   const f = mk('div', 'ln'); f.append(mk('span', 't', 'bits ' + bits)); log.append(f); log.scrollTop = 1e9; $('#runState').textContent = 'DONE';
 }
 
-/* ====================== STATUS + TABLES ====================== */
-let online = false, busy = false, lastData = null;
-function setStatus(on) {
-  online = on; const s = $('#status'); s.textContent = on ? 'ONLINE' : 'OFFLINE'; s.className = 'badge ' + (on ? 'on' : 'off');
-  $('#sendBtn').disabled = busy || !on; $('#chatInput').disabled = !on;
-  if (!on && !busy) $('#runState').textContent = 'OFFLINE'; else if (on && $('#runState').textContent === 'OFFLINE') $('#runState').textContent = 'IDLE';
+/* ====================== STATUS + LOCAL DEMO TABLES ====================== */
+let online = false, everOnline = false, busy = false, demoTickets = [], lastData = null;
+function setStatus(on, force) {
+  // Once ONLINE is reached, stay ONLINE unless the user manually clicks the badge to refresh
+  if (everOnline && !on && !force) return;
+  if (on) everOnline = true;
+  online = on;
+  const s = $('#status');
+  s.textContent = on ? 'ONLINE' : 'OFFLINE';
+  s.className = 'badge ' + (on ? 'on' : 'off');
+  $('#sendBtn').disabled = busy || !on;
+  $('#chatInput').disabled = !on;
+  if (!on && !busy) $('#runState').textContent = 'OFFLINE';
+  else if (on && $('#runState').textContent === 'OFFLINE') $('#runState').textContent = 'IDLE';
+}
+function upsertDemoTicket(tObj) {
+  if (!tObj || !tObj.ticket_id) return;
+  const idx = demoTickets.findIndex(x => x.ticket_id === tObj.ticket_id);
+  if (idx >= 0) demoTickets[idx] = { ...demoTickets[idx], ...tObj };
+  else demoTickets.push(tObj);
+  refreshDemoTable();
+}
+function refreshDemoTable() {
+  const h = r => String(r.handling || '').toLowerCase();
+  const s = r => String(r.status || '').toLowerCase();
+  const kpis = {
+    total: demoTickets.length,
+    open: demoTickets.filter(r => s(r) === 'open').length,
+    closed: demoTickets.filter(r => s(r) === 'closed').length,
+    auto: demoTickets.filter(r => ['auto reply', 'auto', 'chat auto'].includes(h(r))).length,
+    human: demoTickets.filter(r => h(r).startsWith('human') || h(r) === 'pending review' || h(r) === 'awaiting senior consent').length,
+    senior: demoTickets.filter(r => h(r) === 'senior').length,
+    avg_auto_sec: null
+  };
+  lastData = { ok: true, kpis, tickets: [...demoTickets].reverse() };
+  renderData(lastData);
 }
 const PILL = {
   open: 'y', closed: 'g', angry: 'r', negative: 'y', positive: 'g',
@@ -662,11 +697,28 @@ function renderData(d) {
   });
   $('#tTickets').replaceChildren(tb);
 }
-async function loadData() {
-  try { const d = await api({ action: 'data' }, 20000); if (!d || d.ok !== true) throw new Error('bad'); lastData = d; renderData(d); setStatus(true); }
-  catch (e) { setStatus(false); }
+async function checkStatus(force) {
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const res = await fetch(CONFIG.STATUS_WEBHOOK_URL, {
+      method: 'POST', cache: 'no-store', signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
+      body: JSON.stringify({ action: 'status' })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+    if (!d || d.ok !== true) throw new Error('bad');
+    setStatus(true, force);
+  } catch (e) {
+    setStatus(false, force);
+  } finally {
+    clearTimeout(timer);
+  }
 }
-$('#status').addEventListener('click', () => { $('#status').textContent = 'CHECKING'; $('#status').className = 'badge'; loadData(); });
+$('#status').addEventListener('click', () => {
+  $('#status').textContent = 'CHECKING'; $('#status').className = 'badge';
+  checkStatus(true);
+});
 $('#langBtn').addEventListener('click', () => { if (lastData) renderData(lastData); });
 // No polling: refresh data only on page load or after a user action.
 
@@ -691,11 +743,22 @@ form.addEventListener('submit', async e => {
   const btn = $('#submitBtn'), errBox = $('#formError');
   btn.disabled = true; btn.classList.add('loading'); errBox.classList.remove('show');
   try {
-    const r = await api({ action: 'form', channel: 'web_form', name, email, message });
+    const r = await api({ action: 'form', channel: 'web_form', name, email, message }, 15000);
     $('#ticketId').textContent = `${t('ticket')}: ${r.ticket_id || '—'}`;
     $('#success').classList.add('show'); form.reset(); counter.textContent = '0 / 2000';
-    replay(r.execute, 'form · ' + (r.ticket_id || '')); setStatus(true); loadData();
-  } catch (err) { errBox.textContent = t('formErr'); errBox.classList.add('show'); setStatus(false); }
+    upsertDemoTicket({
+      ticket_id: r.ticket_id || ('T-' + Date.now()),
+      created_at: r.created_at || new Date().toLocaleTimeString([], { hour12: false }),
+      channel: 'web_form',
+      category: '', urgency: '', sentiment: '',
+      handling: r.handling || 'received',
+      status: r.status || 'open',
+      reply: message,
+      sla_deadline: ''
+    });
+    replay(r.execute, 'form · ' + (r.ticket_id || ''));
+    setStatus(true);
+  } catch (err) { errBox.textContent = t('formErr'); errBox.classList.add('show'); }
   finally { btn.disabled = false; btn.classList.remove('loading'); }
 });
 form.querySelectorAll('input,textarea').forEach(el => el.addEventListener('input', () => el.closest('.field')?.classList.remove('invalid')));
@@ -761,9 +824,10 @@ async function send(text, answer, label) {
     if (r.stage) stage = r.stage;
     addMsg('bot', r.output || t('netErr'), (r.ticket_id ? `${t('ticket')} ${r.ticket_id} · ` : '') + time());
     showQA(r.buttons, r.language);
+    if (r.ticket) upsertDemoTicket(r.ticket);
     replay(r.execute, 'chat · ' + (r.action || 'reply'));
-    setStatus(true); loadData();
-  } catch (err) { typing(false); addMsg('bot', t('netErr')); setStatus(false); }
+    setStatus(true);
+  } catch (err) { typing(false); addMsg('bot', t('netErr')); }
   finally { busy = false; sendBtn.disabled = !online; chatInput.focus(); }
 }
 $('#chatForm').addEventListener('submit', e => { e.preventDefault(); send(chatInput.value); });
@@ -780,9 +844,9 @@ $('#newChatBtn').addEventListener('click', () => {
   chatInput.focus();
 });
 $('#cfgBtn').addEventListener('click', () => {
-  const bar = $('#urlBar');
+  $('#statusUrlBar').classList.remove('show');
   $('#urlInput').value = CONFIG.WEBHOOK_URL;
-  bar.classList.toggle('show');
+  $('#urlBar').classList.toggle('show');
 });
 $('#urlSave').addEventListener('click', () => {
   const val = $('#urlInput').value.trim();
@@ -791,13 +855,45 @@ $('#urlSave').addEventListener('click', () => {
     try { localStorage.setItem('rahhal_webhook_url', val); } catch (e) {}
   }
   $('#urlBar').classList.remove('show');
+});
+$('#statusCfgBtn').addEventListener('click', () => {
+  $('#urlBar').classList.remove('show');
+  $('#statusUrlInput').value = CONFIG.STATUS_WEBHOOK_URL;
+  $('#statusUrlBar').classList.toggle('show');
+});
+$('#statusUrlSave').addEventListener('click', () => {
+  const val = $('#statusUrlInput').value.trim();
+  if (val) {
+    CONFIG.STATUS_WEBHOOK_URL = val;
+    try { localStorage.setItem('rahhal_status_webhook_url', val); } catch (e) {}
+  }
+  $('#statusUrlBar').classList.remove('show');
   $('#status').textContent = 'CHECKING'; $('#status').className = 'badge';
-  loadData();
+  checkStatus(true);
+});
+$('#resetDemoBtn').addEventListener('click', () => {
+  if (busy) return;
+  demoTickets = [];
+  refreshDemoTable();
+  runs = 0; token++;
+  $('#log').replaceChildren();
+  $('#runState').textContent = online ? 'IDLE' : 'OFFLINE';
+  user = null; ticketId = ''; stage = 'none'; pendingQuestion = '';
+  chatBody.replaceChildren();
+  showQA('');
+  body.classList.remove('chat-ready');
+  $('#newChatBtn').hidden = true;
+  $('#cName').value = ''; $('#cEmail').value = '';
+  form.reset(); counter.textContent = '0 / 2000';
+  $('#success').classList.remove('show');
+  $('#formError').classList.remove('show');
 });
 $('#modalClose').addEventListener('click', () => $('#chatModal').classList.remove('show'));
 $('#chatModal').addEventListener('click', e => { if (e.target.id === 'chatModal') $('#chatModal').classList.remove('show'); });
 
-setStatus(false); loadData();
+setStatus(false, true);
+refreshDemoTable();
+checkStatus(false);
 
 /* ====================== UI EFFECTS ====================== */
 const header = document.getElementById('top');
