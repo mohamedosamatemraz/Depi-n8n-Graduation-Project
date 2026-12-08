@@ -284,6 +284,24 @@ html[dir="rtl"] .chat{transform-origin:bottom left}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .reveal{opacity:1;transform:none}
 }
+
+/* ---------- V.6 enhancements (New Chat, Webhook URL bar, Web-Chat Transcript Modal) ---------- */
+.ph-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mini-btn{font-family:inherit;font-weight:700;font-size:.72rem;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;transition:background .2s}
+.mini-btn:hover{background:rgba(255,255,255,.26)}
+.url-bar{display:none;gap:8px;padding:10px 14px;background:#10294D;border-bottom:1px solid rgba(255,255,255,.15);align-items:center}
+.url-bar.show{display:flex}
+.url-bar input{flex:1;font:12px ui-monospace,Consolas,monospace;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;outline:none;direction:ltr}
+.pill.b{background:#E0F2FE;color:#0369A1}
+.pill.p{background:#F3E8FF;color:#6B21A8}
+.view-btn{font-family:inherit;font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--teal);background:#F1FAF9;color:var(--teal);cursor:pointer}
+.view-btn:hover{background:var(--teal);color:#fff}
+.modal-bg{position:fixed;inset:0;z-index:200;background:rgba(11,31,58,.62);backdrop-filter:blur(4px);display:none;place-items:center;padding:20px}
+.modal-bg.show{display:grid}
+.modal-box{background:#fff;border-radius:20px;width:min(640px,100%);max-height:82vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.4);overflow:hidden}
+.modal-head{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.modal-body{padding:18px 20px;overflow-y:auto;white-space:pre-wrap;font-size:.9rem;line-height:1.65;background:var(--sand);color:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -369,7 +387,7 @@ html[dir="rtl"] .chat{transform-origin:bottom left}
     <div class="sec-head reveal"><span class="tag" data-i18n="liveTag">Live support</span><h2 data-i18n="liveTitle">Chat or send a ticket</h2><p data-i18n="liveLead">Everything you send runs through our n8n workflow. Watch it happen on the right.</p></div>
     <div class="console reveal">
       <div class="cpanel">
-        <div class="ph"><div class="tabs"><button type="button" class="tab act" id="tabChat" data-i18n="tabChat">Live chat</button><button type="button" class="tab" id="tabForm" data-i18n="tabForm">Ticket form</button></div><button type="button" class="badge" id="status">CHECKING</button></div>
+        <div class="ph"><div class="tabs"><button type="button" class="tab act" id="tabChat" data-i18n="tabChat">Live chat</button><button type="button" class="tab" id="tabForm" data-i18n="tabForm">Ticket form</button></div><div class="ph-actions"><button type="button" class="mini-btn" id="newChatBtn" data-i18n="newChat" hidden>🆕 New chat</button><button type="button" class="mini-btn" id="cfgBtn" title="Configure n8n Webhook URL">🔗 Webhook</button><button type="button" class="badge" id="status">CHECKING</button></div></div><div class="url-bar" id="urlBar"><input id="urlInput" type="url" placeholder="https://your-ngrok-domain.ngrok-free.dev/webhook/support-ticket"><button type="button" class="mini-btn" id="urlSave">Save</button></div>
         <div class="pane" id="paneChat">
           <div class="chat-body" id="chatBody" aria-live="polite"></div>
           <div class="qa" id="qa"></div>
@@ -443,6 +461,14 @@ html[dir="rtl"] .chat{transform-origin:bottom left}
   </div>
 </section>
 
+
+<div class="modal-bg" id="chatModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head"><span id="modalTitle">Web-Chat Transcript</span><button type="button" class="mini-btn" id="modalClose">✕</button></div>
+    <div class="modal-body" id="modalBody" dir="auto"></div>
+  </div>
+</div>
+
 <footer>
   <div class="wrap">
     <span>© <span id="yr"></span> <span data-i18n="brand">Rahhal Travel</span>. <span data-i18n="foot">Graduation project demo, fictional company.</span></span>
@@ -452,9 +478,12 @@ html[dir="rtl"] .chat{transform-origin:bottom left}
 
 <script>
 /* ====================== SETTINGS ====================== */
+const DEFAULT_WEBHOOK_URL = 'https://handshake-turbojet-recent.ngrok-free.dev/webhook/support-ticket';
+let savedUrl = '';
+try { savedUrl = localStorage.getItem('rahhal_webhook_url') || ''; } catch (e) {}
 const CONFIG = {
   // Your ngrok production URL, e.g. 'https://abcd-1234.ngrok-free.app/webhook/support-ticket'
-  WEBHOOK_URL: 'https://handshake-turbojet-recent.ngrok-free.dev/webhook/support-ticket',
+  WEBHOOK_URL: savedUrl || DEFAULT_WEBHOOK_URL,
   TIMEOUT_MS: 90000          // the AI agent can take a while
 };
 const DEMO = !CONFIG.WEBHOOK_URL;
@@ -522,8 +551,8 @@ const T = {
     langBtn:'English', topicPrefix:'الموضوع'
   }
 };
-Object.assign(T.en, {liveTag:'Live support', liveTitle:'Chat or send a ticket', liveLead:'Everything you send runs through our n8n workflow. Watch it happen on the right.', tabChat:'Live chat', tabForm:'Ticket form', execTitle:'⚙️ n8n execution', tTitle:'📊 Latest tickets', kl:'Tickets|Open|Closed|Auto replies|Human|Senior', th:'Ticket|Created|Channel|Category|Urgency|Sentiment|Handling|Status|SLA', yes:'Yes ✅', no:'No ❌', moreYes:'Yes, I have another question', moreNo:'No, thanks', noTickets:'No tickets yet'});
-Object.assign(T.ar, {liveTag:'دعم مباشر', liveTitle:'كلمنا في الشات أو ابعت تذكرة', liveLead:'كل رسالة بتعدي على الـ workflow بتاعنا في n8n. شوف اللي بيحصل على الشمال.', tabChat:'محادثة مباشرة', tabForm:'فورم التذكرة', execTitle:'⚙️ تنفيذ n8n', tTitle:'📊 آخر التذاكر', kl:'التذاكر|مفتوحة|مقفولة|ردود تلقائية|فريق الدعم|سينيور', th:'التذكرة|الوقت|القناة|التصنيف|الاستعجال|الشعور|المعالجة|الحالة|SLA', yes:'أيوه ✅', no:'لأ ❌', moreYes:'أيوه، عندي سؤال تاني', moreNo:'لأ، شكراً', noTickets:'مفيش تذاكر لسه'});
+Object.assign(T.en, {liveTag:'Live support', liveTitle:'Chat or send a ticket', liveLead:'Everything you send runs through our n8n workflow. Watch it happen on the right.', tabChat:'Live chat', tabForm:'Ticket form', newChat:'🆕 New chat', newChatNote:'Started a new conversation — your next message will open a new ticket.', viewLog:'💬 View', execTitle:'⚙️ n8n execution', tTitle:'📊 Latest tickets', kl:'Tickets|Open|Closed|Auto replies|Human|Senior|Avg Auto Time', th:'Ticket|Created|Channel|Category|Urgency|Sentiment|Handling|Status|Web-Chat / Reply|SLA', yes:'Yes ✅', no:'No ❌', moreYes:'Yes, I have another question', moreNo:'No, thanks', seniorYes:'Yes, connect me ✅', seniorNo:'No, continue here', noTickets:'No tickets yet'});
+Object.assign(T.ar, {liveTag:'دعم مباشر', liveTitle:'كلمنا في الشات أو ابعت تذكرة', liveLead:'كل رسالة بتعدي على الـ workflow بتاعنا في n8n. شوف اللي بيحصل على الشمال.', tabChat:'محادثة مباشرة', tabForm:'فورم التذكرة', newChat:'🆕 محادثة جديدة', newChatNote:'تم بدء محادثة جديدة — رسالتك القادمة هتفتح تذكرة جديدة.', viewLog:'💬 عرض', execTitle:'⚙️ تنفيذ n8n', tTitle:'📊 آخر التذاكر', kl:'التذاكر|مفتوحة|مقفولة|ردود تلقائية|فريق الدعم|سينيور|متوسط الرد الآلي', th:'التذكرة|الوقت|القناة|التصنيف|الاستعجال|الشعور|المعالجة|الحالة|محادثة الشات / الرد|SLA', yes:'أيوه ✅', no:'لأ ❌', moreYes:'أيوه، عندي سؤال تاني', moreNo:'لأ، شكراً', seniorYes:'أيوه، حولني لزميل مختص ✅', seniorNo:'لأ، كمل هنا', noTickets:'مفيش تذاكر لسه'});
 let lang = 'en';
 try { lang = localStorage.getItem('rahhal_lang') || (navigator.language || '').startsWith('ar') && 'ar' || 'en'; } catch (e) {}
 const t = k => T[lang][k];
@@ -588,19 +617,45 @@ function setStatus(on) {
   $('#sendBtn').disabled = busy || !on; $('#chatInput').disabled = !on;
   if (!on && !busy) $('#runState').textContent = 'OFFLINE'; else if (on && $('#runState').textContent === 'OFFLINE') $('#runState').textContent = 'IDLE';
 }
-const PILL = { open: 'y', closed: 'g', angry: 'r', negative: 'y', high: 'r', medium: 'y', Senior: 'r', 'auto reply': 'g', 'chat auto': 'y' };
+const PILL = {
+  open: 'y', closed: 'g', angry: 'r', negative: 'y', positive: 'g',
+  high: 'r', medium: 'y', low: 'g',
+  Senior: 'r', 'Human Rejected': 'r', 'Pending Review': 'y',
+  'Human Accepted': 'b', 'Human Rewrote': 'b',
+  'auto reply': 'g', auto: 'g', 'chat auto': 'y',
+  web_chat: 'b', web_form: 'p', gmail: 'y', email: 'y'
+};
+function openTranscript(id, ch, txt) {
+  $('#modalTitle').textContent = `${id} · ${ch}`;
+  $('#modalBody').textContent = txt || '—';
+  $('#chatModal').classList.add('show');
+}
 function renderData(d) {
   const k = d.kpis || {}, labels = t('kl').split('|');
-  const vals = [k.total, k.open, k.closed, k.auto, k.human, k.senior];
-  $('#kpis').replaceChildren(...labels.map((l, i) => { const x = mk('div', 'kpi'); x.append(mk('b', null, vals[i] ?? 0), mk('span', null, l)); return x; }));
+  const avgAuto = k.avg_auto_sec != null ? (k.avg_auto_sec < 60 ? k.avg_auto_sec + 's' : Math.round(k.avg_auto_sec / 60) + 'm') : '—';
+  const vals = [k.total ?? 0, k.open ?? 0, k.closed ?? 0, k.auto ?? 0, k.human ?? 0, k.senior ?? 0, avgAuto];
+  $('#kpis').replaceChildren(...labels.map((l, i) => { const x = mk('div', 'kpi'); x.append(mk('b', null, vals[i]), mk('span', null, l)); return x; }));
   const tb = mk('table'), hr = mk('tr'); t('th').split('|').forEach(x => hr.append(mk('th', null, x))); tb.append(hr);
   const rows = d.tickets || [];
   if (!rows.length) { const tr = mk('tr'); tr.append(mk('td', null, t('noTickets'))); tb.append(tr); }
   rows.forEach(r => {
     const tr = mk('tr');
-    [r.ticket_id, r.created_at, r.channel, r.category, r.urgency, r.sentiment, r.handling, r.status, r.sla_deadline].forEach((v, i) => {
+    const normCh = r.channel === 'email' ? 'gmail' : (r.channel || '');
+    const logText = r.web_chat || r.reply || '';
+    [r.ticket_id, r.created_at, normCh, r.category, r.urgency, r.sentiment, r.handling, r.status, logText, r.sla_deadline].forEach((v, i) => {
       const td = mk('td');
-      if ([4, 5, 6, 7].includes(i) && v) td.append(mk('span', 'pill ' + (PILL[v] || ''), v)); else td.textContent = v || '';
+      if (i === 8) {
+        if (logText) {
+          const btn = mk('button', 'view-btn', t('viewLog'));
+          btn.type = 'button';
+          btn.onclick = () => openTranscript(r.ticket_id, normCh, logText);
+          td.append(btn);
+        } else td.textContent = '—';
+      } else if ([2, 4, 5, 6, 7].includes(i) && v) {
+        td.append(mk('span', 'pill ' + (PILL[v] || ''), v));
+      } else {
+        td.textContent = v || '';
+      }
       tr.append(td);
     });
     tb.append(tr);
@@ -662,7 +717,11 @@ function typing(on) {
 const time = () => new Date().toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
 function showQA(kind) {
   qa.replaceChildren(); qa.classList.remove('show'); if (!kind) return;
-  const opts = kind === 'help' ? [[t('yes'), 'yes'], [t('no'), 'no']] : [[t('moreYes'), 'yes'], [t('moreNo'), 'no']];
+  const opts = kind === 'help'
+    ? [[t('yes'), 'yes'], [t('no'), 'no']]
+    : (kind === 'senior_consent'
+        ? [[t('seniorYes'), 'yes'], [t('seniorNo'), 'no']]
+        : [[t('moreYes'), 'yes'], [t('moreNo'), 'no']]);
   opts.forEach(([label, ans]) => { const b = mk('button', null, label); b.type = 'button'; b.onclick = () => send('', ans, label); qa.append(b); });
   qa.classList.add('show');
 }
@@ -676,7 +735,7 @@ $('#chatIntro').addEventListener('submit', e => {
   n.style.borderColor = okN ? '' : 'var(--err)'; m.style.borderColor = okE ? '' : 'var(--err)';
   if (!okN || !okE) return;
   user = { name: n.value.trim(), email: m.value.trim() };
-  body.classList.add('chat-ready');
+  body.classList.add('chat-ready'); $('#newChatBtn').hidden = false;
   addMsg('bot', t('greet')(user.name.split(' ')[0]));
   if (pendingQuestion) { send(pendingQuestion); pendingQuestion = ''; }
   else {
@@ -697,7 +756,7 @@ async function send(text, answer, label) {
     const r = await api({ action: 'chat', channel: 'web_chat', name: user.name, email: user.email,
       message: text || answer, ticket_id: ticketId, stage, answer: answer || '' });
     typing(false);
-    if (r.ticket_id) ticketId = r.ticket_id;
+    if (typeof r.ticket_id === 'string') ticketId = r.ticket_id;
     if (r.stage) stage = r.stage;
     addMsg('bot', r.output || t('netErr'), (r.ticket_id ? `${t('ticket')} ${r.ticket_id} · ` : '') + time());
     showQA(r.buttons);
@@ -709,6 +768,34 @@ async function send(text, answer, label) {
 $('#chatForm').addEventListener('submit', e => { e.preventDefault(); send(chatInput.value); });
 chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(chatInput.value); } });
 chatInput.addEventListener('input', () => { chatInput.style.height = 'auto'; chatInput.style.height = Math.min(chatInput.scrollHeight, 110) + 'px'; });
+
+/* ====================== V.6 CONTROLS (NEW CHAT, WEBHOOK URL, MODAL) ====================== */
+$('#newChatBtn').addEventListener('click', () => {
+  if (busy) return;
+  ticketId = '';
+  stage = 'none';
+  showQA('');
+  addMsg('note', '── ' + t('newChatNote') + ' ──');
+  chatInput.focus();
+});
+$('#cfgBtn').addEventListener('click', () => {
+  const bar = $('#urlBar');
+  $('#urlInput').value = CONFIG.WEBHOOK_URL;
+  bar.classList.toggle('show');
+});
+$('#urlSave').addEventListener('click', () => {
+  const val = $('#urlInput').value.trim();
+  if (val) {
+    CONFIG.WEBHOOK_URL = val;
+    try { localStorage.setItem('rahhal_webhook_url', val); } catch (e) {}
+  }
+  $('#urlBar').classList.remove('show');
+  $('#status').textContent = 'CHECKING'; $('#status').className = 'badge';
+  loadData();
+});
+$('#modalClose').addEventListener('click', () => $('#chatModal').classList.remove('show'));
+$('#chatModal').addEventListener('click', e => { if (e.target.id === 'chatModal') $('#chatModal').classList.remove('show'); });
+
 setStatus(false); loadData();
 
 /* ====================== UI EFFECTS ====================== */
