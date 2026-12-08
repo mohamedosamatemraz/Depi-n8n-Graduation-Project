@@ -763,6 +763,8 @@ form.addEventListener('submit', e => {
   $('#ticketId').textContent = `${t('ticket')}: ${localTicketId}`;
   $('#success').classList.add('show');
   form.reset();
+  $('#fName').value = name;
+  $('#fEmail').value = email;
   counter.textContent = '0 / 2000';
 
   upsertDemoTicket({
