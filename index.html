@@ -620,7 +620,7 @@ function setStatus(on) {
 const PILL = {
   open: 'y', closed: 'g', angry: 'r', negative: 'y', positive: 'g',
   high: 'r', medium: 'y', low: 'g',
-  Senior: 'r', 'Human Rejected': 'r', 'Pending Review': 'y',
+  Senior: 'r', 'Human Rejected': 'r', 'Pending Review': 'y', 'Awaiting senior consent': 'y',
   'Human Accepted': 'b', 'Human Rewrote': 'b',
   'auto reply': 'g', auto: 'g', 'chat auto': 'y',
   web_chat: 'b', web_form: 'p', gmail: 'y', email: 'y'
@@ -715,13 +715,14 @@ function typing(on) {
   if (!on && el) el.remove();
 }
 const time = () => new Date().toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
-function showQA(kind) {
+function showQA(kind, msgLang) {
   qa.replaceChildren(); qa.classList.remove('show'); if (!kind) return;
+  const L = T[msgLang] || T[lang];
   const opts = kind === 'help'
-    ? [[t('yes'), 'yes'], [t('no'), 'no']]
+    ? [[L.yes, 'yes'], [L.no, 'no']]
     : (kind === 'senior_consent'
-        ? [[t('seniorYes'), 'yes'], [t('seniorNo'), 'no']]
-        : [[t('moreYes'), 'yes'], [t('moreNo'), 'no']]);
+        ? [[L.seniorYes, 'yes'], [L.seniorNo, 'no']]
+        : [[L.moreYes, 'yes'], [L.moreNo, 'no']]);
   opts.forEach(([label, ans]) => { const b = mk('button', null, label); b.type = 'button'; b.onclick = () => send('', ans, label); qa.append(b); });
   qa.classList.add('show');
 }
@@ -759,7 +760,7 @@ async function send(text, answer, label) {
     if (typeof r.ticket_id === 'string') ticketId = r.ticket_id;
     if (r.stage) stage = r.stage;
     addMsg('bot', r.output || t('netErr'), (r.ticket_id ? `${t('ticket')} ${r.ticket_id} · ` : '') + time());
-    showQA(r.buttons);
+    showQA(r.buttons, r.language);
     replay(r.execute, 'chat · ' + (r.action || 'reply'));
     setStatus(true); loadData();
   } catch (err) { typing(false); addMsg('bot', t('netErr')); setStatus(false); }
