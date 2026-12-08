@@ -786,7 +786,7 @@ form.addEventListener('submit', e => {
   ], 'form · ' + localTicketId);
 
   // 2. When the n8n workflow finishes, update the exact row in the website table with the real classification & reply!
-  api({ action: 'form', channel: 'web_form', ticket_id: localTicketId, name, email, message }, 95000)
+  api({ action: 'form', channel: 'web_form', ticket_id: localTicketId, name, email, message }, 600000)
     .then(r => {
       if (r && r.ticket) {
         upsertDemoTicket({
@@ -959,26 +959,7 @@ setStatus(false, true);
 refreshDemoTable();
 checkStatus(false);
 
-// Silently sync ONLY open Slack-Review / Senior tickets from the current demo session (0 calls when none are pending!)
-setInterval(async () => {
-  if (!online || busy) return;
-  const pendingIds = demoTickets
-    .filter(x => x.status === 'open' && ['Pending Review', 'Senior', 'Human Rejected'].includes(x.handling))
-    .map(x => x.ticket_id);
-  if (!pendingIds.length) return;
-  try {
-    const res = await fetch(CONFIG.STATUS_WEBHOOK_URL, {
-      method: 'POST', cache: 'no-store',
-      headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
-      body: JSON.stringify({ action: 'sync', ticket_ids: pendingIds })
-    });
-    if (!res.ok) return;
-    const d = await res.json();
-    if (d && Array.isArray(d.updates)) {
-      d.updates.forEach(u => { if (u && u.ticket_id) upsertDemoTicket(u); });
-    }
-  } catch (e) {}
-}, 6000);
+
 
 
 /* ====================== UI EFFECTS ====================== */
