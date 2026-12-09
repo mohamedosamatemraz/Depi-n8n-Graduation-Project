@@ -252,6 +252,12 @@ html[dir="rtl"] .chat{transform-origin:bottom left}
 .qa{display:none;gap:8px;flex-wrap:wrap;padding:10px 14px;background:#fff;border-top:1px solid var(--line)}.qa.show{display:flex}
 .qa button{font-family:inherit;font-weight:700;font-size:.85rem;padding:9px 16px;border-radius:999px;border:1.5px solid var(--teal);background:#F1FAF9;color:var(--navy)}
 .qa button:hover{background:var(--teal);color:#fff}
+.mail-link{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-weight:700;color:var(--orange);border-bottom:2px solid transparent;transition:border-color .25s}
+.mail-link:hover{border-color:var(--orange)}
+.mail-link svg{width:18px;height:18px}
+footer a.mail-foot{color:var(--gold-2)}
+.retry{display:inline-block;margin-top:8px;font-family:inherit;font-weight:700;font-size:.8rem;padding:6px 14px;border-radius:999px;border:1.5px solid var(--orange);background:#FFF4EE;color:var(--orange)}
+.retry:hover{background:var(--orange);color:#fff}
 .log{background:#0e0907;color:#cdbba5;font:12.5px/1.75 ui-monospace,Menlo,Consolas,monospace;flex:1;overflow-y:auto;padding:14px;direction:ltr;text-align:left}
 .ln .t{color:#7d6a58}.ln.ok b{color:#7ee2a8}.ln i{font-style:normal;color:#a8957f}.ln.off{opacity:.4}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:26px 0 18px}
@@ -261,6 +267,9 @@ html[dir="rtl"] .chat{transform-origin:bottom left}
 .tw table{width:100%;border-collapse:collapse;font-size:.88rem}.tw th,.tw td{padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:start}
 .tw th{color:var(--muted);font-size:.75rem}.tw tr:last-child td{border-bottom:0}
 .pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.75rem;font-weight:700;background:var(--sand-2);color:var(--muted)}
+.tw td.long{white-space:normal;min-width:240px;max-width:360px;font-size:.82rem;color:var(--ink);line-height:1.45}
+.tw td.mono{direction:ltr;font-variant-numeric:tabular-nums}
+.tw td .clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pill.g{background:#D6F2E2;color:#14804A}.pill.r{background:#FBDCDC;color:#B32525}.pill.y{background:#FDEBC6;color:#8A5200}
 @media (max-width:980px){.console{grid-template-columns:1fr}.cpanel{min-height:560px}}
 
@@ -284,24 +293,6 @@ html[dir="rtl"] .chat{transform-origin:bottom left}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .reveal{opacity:1;transform:none}
 }
-
-/* ---------- V.6 enhancements (New Chat, Webhook URL bar, Web-Chat Transcript Modal) ---------- */
-.ph-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.mini-btn{font-family:inherit;font-weight:700;font-size:.72rem;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;transition:background .2s}
-.mini-btn:hover{background:rgba(255,255,255,.26)}
-.url-bar{display:none;gap:8px;padding:10px 14px;background:#10294D;border-bottom:1px solid rgba(255,255,255,.15);align-items:center}
-.url-bar.show{display:flex}
-.url-bar input{flex:1;font:12px ui-monospace,Consolas,monospace;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;outline:none;direction:ltr}
-.pill.b{background:#E0F2FE;color:#0369A1}
-.pill.p{background:#F3E8FF;color:#6B21A8}
-.view-btn{font-family:inherit;font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--teal);background:#F1FAF9;color:var(--teal);cursor:pointer}
-.view-btn:hover{background:var(--teal);color:#fff}
-.modal-bg{position:fixed;inset:0;z-index:200;background:rgba(11,31,58,.62);backdrop-filter:blur(4px);display:none;place-items:center;padding:20px}
-.modal-bg.show{display:grid}
-.modal-box{background:#fff;border-radius:20px;width:min(640px,100%);max-height:82vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.4);overflow:hidden}
-.modal-head{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
-.modal-body{padding:18px 20px;overflow-y:auto;white-space:pre-wrap;font-size:.9rem;line-height:1.65;background:var(--sand);color:var(--ink)}
-
 </style>
 </head>
 <body>
@@ -384,10 +375,10 @@ html[dir="rtl"] .chat{transform-origin:bottom left}
 
 <section class="contact" id="contact">
   <div class="wrap">
-    <div class="sec-head reveal"><span class="tag" data-i18n="liveTag">Live support</span><h2 data-i18n="liveTitle">Chat or send a ticket</h2><p data-i18n="liveLead">Everything you send runs through our n8n workflow. Watch it happen on the right.</p></div>
+    <div class="sec-head reveal"><span class="tag" data-i18n="liveTag">Live support</span><h2 data-i18n="liveTitle">Chat or send a ticket</h2><p data-i18n="liveLead">Everything you send runs through our n8n workflow. Watch it happen on the right.</p><a class="mail-link" id="mailLink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span data-i18n="mailLink">Prefer email? Write to us</span></a></div>
     <div class="console reveal">
       <div class="cpanel">
-        <div class="ph"><div class="tabs"><button type="button" class="tab act" id="tabChat" data-i18n="tabChat">Live chat</button><button type="button" class="tab" id="tabForm" data-i18n="tabForm">Ticket form</button></div><div class="ph-actions"><button type="button" class="mini-btn" id="newChatBtn" data-i18n="newChat" hidden>🆕 New chat</button><button type="button" class="mini-btn" id="resetDemoBtn" data-i18n="resetDemo" title="Reset Demo">🔄 Reset Demo</button><button type="button" class="mini-btn" id="cfgBtn" title="Configure Chat/Form Webhook URL">🔗 Webhook</button><button type="button" class="mini-btn" id="statusCfgBtn" title="Configure Online Status Webhook URL">📡 Status URL</button><button type="button" class="badge" id="status" title="Click to refresh connection">CHECKING</button></div></div><div class="url-bar" id="urlBar"><input id="urlInput" type="url" placeholder="https://your-ngrok-domain.ngrok-free.dev/webhook/support-ticket"><button type="button" class="mini-btn" id="urlSave">Save</button></div><div class="url-bar" id="statusUrlBar"><input id="statusUrlInput" type="url" placeholder="https://your-ngrok-domain.ngrok-free.dev/webhook/support-status"><button type="button" class="mini-btn" id="statusUrlSave">Save</button></div>
+        <div class="ph"><div class="tabs"><button type="button" class="tab act" id="tabChat" data-i18n="tabChat">Live chat</button><button type="button" class="tab" id="tabForm" data-i18n="tabForm">Ticket form</button></div><button type="button" class="badge" id="status">CHECKING</button></div>
         <div class="pane" id="paneChat">
           <div class="chat-body" id="chatBody" aria-live="polite"></div>
           <div class="qa" id="qa"></div>
@@ -461,35 +452,22 @@ html[dir="rtl"] .chat{transform-origin:bottom left}
   </div>
 </section>
 
-
-<div class="modal-bg" id="chatModal" role="dialog" aria-modal="true">
-  <div class="modal-box">
-    <div class="modal-head"><span id="modalTitle">Web-Chat Transcript</span><button type="button" class="mini-btn" id="modalClose">✕</button></div>
-    <div class="modal-body" id="modalBody" dir="auto"></div>
-  </div>
-</div>
-
 <footer>
   <div class="wrap">
-    <span>© <span id="yr"></span> <span data-i18n="brand">Rahhal Travel</span>. <span data-i18n="foot">Graduation project demo, fictional company.</span></span>
+    <span>© <span id="yr"></span> <span data-i18n="brand">Rahhal Travel</span>. <span data-i18n="foot">Graduation project demo, fictional company.</span> · <a class="mail-foot" id="mailFoot" href="#"></a></span>
     <span class="demo-badge" id="demoBadge" hidden>DEMO MODE</span>
   </div>
 </footer>
 
 <script>
 /* ====================== SETTINGS ====================== */
-const DEFAULT_WEBHOOK_URL = 'https://handshake-turbojet-recent.ngrok-free.dev/webhook/support-ticket';
-const DEFAULT_STATUS_WEBHOOK_URL = 'https://handshake-turbojet-recent.ngrok-free.dev/webhook/support-status';
-let savedUrl = '', savedStatusUrl = '';
-try {
-  savedUrl = localStorage.getItem('rahhal_webhook_url') || '';
-  savedStatusUrl = localStorage.getItem('rahhal_status_webhook_url') || '';
-} catch (e) {}
-const deriveStatusUrl = u => String(u || '').replace(/\/support-ticket\b/, '/support-status');
 const CONFIG = {
-  WEBHOOK_URL: savedUrl || DEFAULT_WEBHOOK_URL,
-  STATUS_WEBHOOK_URL: savedStatusUrl || (savedUrl ? deriveStatusUrl(savedUrl) : DEFAULT_STATUS_WEBHOOK_URL),
-  TIMEOUT_MS: 90000
+  // Your ngrok production URL, e.g. 'https://abcd-1234.ngrok-free.app/webhook/support-ticket'
+  WEBHOOK_URL: 'https://handshake-turbojet-recent.ngrok-free.dev/webhook/support-ticket',
+  TIMEOUT_MS: 90000,                              // the AI agent can take a while
+  SUPPORT_EMAIL: 'YOUR-SUPPORT-EMAIL@gmail.com',  // placeholder: the Gmail account connected to n8n
+  EMAIL_SUBJECT_TAG: 'depi-gp-ticket',            // the n8n Gmail trigger only reads emails with this in the subject
+  INACTIVITY_MS: 120000                           // end the chat (and its AI memory) after 2 minutes without activity
 };
 const DEMO = !CONFIG.WEBHOOK_URL;
 
@@ -556,8 +534,8 @@ const T = {
     langBtn:'English', topicPrefix:'الموضوع'
   }
 };
-Object.assign(T.en, {liveTag:'Live support', liveTitle:'Chat or send a ticket', liveLead:'Everything you send runs through our n8n workflow. Watch it happen on the right.', tabChat:'Live chat', tabForm:'Ticket form', newChat:'🆕 New chat', resetDemo:'🔄 Reset Demo', newChatNote:'Started a new conversation — your next message will open a new ticket.', viewLog:'💬 View', execTitle:'⚙️ n8n execution', tTitle:'📊 Latest tickets', kl:'Tickets|Open|Closed|Auto replies|Human|Senior|Avg Auto Time', th:'Ticket|Created|Channel|Name|Email|Category|Urgency|Sentiment|Handling|Status|Web-Chat / Reply|SLA', yes:'Yes ✅', no:'No ❌', moreYes:'Yes, I have another question', moreNo:'No, thanks', seniorYes:'Yes, connect me ✅', seniorNo:'No, continue here', noTickets:'No tickets yet'});
-Object.assign(T.ar, {liveTag:'دعم مباشر', liveTitle:'كلمنا في الشات أو ابعت تذكرة', liveLead:'كل رسالة بتعدي على الـ workflow بتاعنا في n8n. شوف اللي بيحصل على الشمال.', tabChat:'محادثة مباشرة', tabForm:'فورم التذكرة', newChat:'🆕 محادثة جديدة', resetDemo:'🔄 تصفير الديمو', newChatNote:'تم بدء محادثة جديدة — رسالتك القادمة هتفتح تذكرة جديدة.', viewLog:'💬 عرض', execTitle:'⚙️ تنفيذ n8n', tTitle:'📊 آخر التذاكر', kl:'التذاكر|مفتوحة|مقفولة|ردود تلقائية|فريق الدعم|سينيور|متوسط الرد الآلي', th:'التذكرة|الوقت|القناة|الاسم|الإيميل|التصنيف|الاستعجال|الشعور|المعالجة|الحالة|محادثة الشات / الرد|SLA', yes:'أيوه ✅', no:'لأ ❌', moreYes:'أيوه، عندي سؤال تاني', moreNo:'لأ، شكراً', seniorYes:'أيوه، حولني لزميل مختص ✅', seniorNo:'لأ، كمل هنا', noTickets:'مفيش تذاكر لسه'});
+Object.assign(T.en, {liveTag:'Live support', liveTitle:'Chat or send a ticket', liveLead:'Everything you send runs through our n8n workflow. Watch it happen on the right.', tabChat:'Live chat', tabForm:'Ticket form', execTitle:'⚙️ n8n execution', tTitle:'📊 Latest tickets', kl:'Tickets|Open|Closed|Auto replies|Human|Senior', th:'Ticket|Created|Channel|Customer|Question|Category|Urgency|Sentiment|Language|Confidence|FAQ match|Handling|Status|Why a human|Why open|SLA deadline|SLA alert|First response|Reply', yes:'Yes ✅', no:'No ❌', moreYes:'Yes, I have another question', moreNo:'No, thanks', noTickets:'No tickets yet', mailLink:'Prefer email? Write to us', askAway:'Sure, please ask away.', bye:'Thank you for contacting Rahhal Travel. Have a great trip! ✈️', byeIdle:'We have not heard from you for a while, so this chat is now closed. Thank you for contacting Rahhal Travel! ✈️ Type a new message any time.', retry:'Retry', mailSubject:'Support request'});
+Object.assign(T.ar, {liveTag:'دعم مباشر', liveTitle:'كلمنا في الشات أو ابعت تذكرة', liveLead:'كل رسالة بتعدي على الـ workflow بتاعنا في n8n. شوف اللي بيحصل على الشمال.', tabChat:'محادثة مباشرة', tabForm:'فورم التذكرة', execTitle:'⚙️ تنفيذ n8n', tTitle:'📊 آخر التذاكر', kl:'التذاكر|مفتوحة|مقفولة|ردود تلقائية|فريق الدعم|سينيور', th:'التذكرة|الوقت|القناة|العميل|السؤال|التصنيف|الاستعجال|الشعور|اللغة|الثقة|مطابقة الـ FAQ|المعالجة|الحالة|سبب التحويل|سبب الفتح|موعد الـ SLA|تنبيه SLA|أول رد|الرد', yes:'أيوه ✅', no:'لأ ❌', moreYes:'أيوه، عندي سؤال تاني', moreNo:'لأ، شكراً', noTickets:'مفيش تذاكر لسه', mailLink:'تحب تراسلنا بالإيميل؟ ابعتلنا', askAway:'أكيد، اتفضل اسأل.', bye:'شكراً لتواصلك مع رحّال. رحلة سعيدة! ✈️', byeIdle:'مسمعناش منك من شوية، فقفلنا المحادثة دي. شكراً لتواصلك مع رحّال! ✈️ تقدر تكتب رسالة جديدة في أي وقت.', retry:'حاول تاني', mailSubject:'طلب دعم'});
 let lang = 'en';
 try { lang = localStorage.getItem('rahhal_lang') || (navigator.language || '').startsWith('ar') && 'ar' || 'en'; } catch (e) {}
 const t = k => T[lang][k];
@@ -581,7 +559,8 @@ function applyLang() {
 document.getElementById('langBtn').addEventListener('click', () => { lang = lang === 'en' ? 'ar' : 'en'; applyLang(); });
 
 /* ====================== API ====================== */
-const sessionId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())).replace(/-/g, '').slice(0, 16);
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9]/g, '').slice(0, 16);
+let sessionId = newId();   // chat session = AI memory key; renewed when the customer says No or after 2 minutes of silence
 async function api(payload, ms) {
   const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), ms || CONFIG.TIMEOUT_MS);
   try {
@@ -615,124 +594,50 @@ async function replay(list, title) {
   const f = mk('div', 'ln'); f.append(mk('span', 't', 'bits ' + bits)); log.append(f); log.scrollTop = 1e9; $('#runState').textContent = 'DONE';
 }
 
-/* ====================== STATUS + LOCAL DEMO TABLES ====================== */
-let online = false, everOnline = false, busy = false, demoTickets = [], lastData = null;
-function setStatus(on, force) {
-  // Once ONLINE is reached, stay ONLINE unless the user manually clicks the badge to refresh
-  if (everOnline && !on && !force) return;
-  if (on) everOnline = true;
-  online = on;
-  const s = $('#status');
-  s.textContent = on ? 'ONLINE' : 'OFFLINE';
-  s.className = 'badge ' + (on ? 'on' : 'off');
-  $('#sendBtn').disabled = busy || !on;
-  $('#chatInput').disabled = !on;
-  if (!on && !busy) $('#runState').textContent = 'OFFLINE';
-  else if (on && $('#runState').textContent === 'OFFLINE') $('#runState').textContent = 'IDLE';
+/* ====================== STATUS + TABLES ====================== */
+let online = false, busy = false, lastData = null;
+function setStatus(on) {
+  online = on; const s = $('#status'); s.textContent = on ? 'ONLINE' : 'OFFLINE'; s.className = 'badge ' + (on ? 'on' : 'off');
+  $('#sendBtn').disabled = busy || !on; $('#chatInput').disabled = !on;
+  if (!on && !busy) $('#runState').textContent = 'OFFLINE'; else if (on && $('#runState').textContent === 'OFFLINE') $('#runState').textContent = 'IDLE';
 }
-function upsertDemoTicket(tObj) {
-  if (!tObj || !tObj.ticket_id) return;
-  const idx = demoTickets.findIndex(x => x.ticket_id === tObj.ticket_id);
-  if (idx >= 0) demoTickets[idx] = { ...demoTickets[idx], ...tObj };
-  else demoTickets.push(tObj);
-  refreshDemoTable();
-}
-function refreshDemoTable() {
-  const h = r => String(r.handling || '').toLowerCase();
-  const s = r => String(r.status || '').toLowerCase();
-  const kpis = {
-    total: demoTickets.length,
-    open: demoTickets.filter(r => s(r) === 'open').length,
-    closed: demoTickets.filter(r => s(r) === 'closed').length,
-    auto: demoTickets.filter(r => ['auto reply', 'auto', 'chat auto'].includes(h(r))).length,
-    human: demoTickets.filter(r => h(r).startsWith('human') || h(r) === 'pending review' || h(r) === 'awaiting senior consent').length,
-    senior: demoTickets.filter(r => h(r) === 'senior').length,
-    avg_auto_sec: null
-  };
-  lastData = { ok: true, kpis, tickets: [...demoTickets].reverse() };
-  renderData(lastData);
-}
-const PILL = {
-  open: 'y', closed: 'g', angry: 'r', negative: 'y', positive: 'g',
-  high: 'r', medium: 'y', low: 'g',
-  Senior: 'r', 'Human Rejected': 'r', 'Pending Review': 'y', 'Pending...': 'y', 'Awaiting senior consent': 'y',
-  'Human Accepted': 'b', 'Human Rewrote': 'b',
-  'auto reply': 'g', auto: 'g', 'chat auto': 'y',
-  web_chat: 'b', web_form: 'p', gmail: 'y', email: 'y'
+const PILL = { open: 'y', closed: 'g', angry: 'r', negative: 'y', high: 'r', medium: 'y', Senior: 'r', 'auto reply': 'g', 'chat auto': 'y',
+  'Pending Review': 'y', 'Human Accepted': 'g', 'Human Edited': 'g', exact: 'g', partial: 'y', none: 'r', breached: 'r', warning: 'y' };
+// table columns: [field, kind]  kind: pill | long | time | mono | text
+const COLS = [['ticket_id', 'mono'], ['created_at', 'time'], ['channel', 'text'], ['customer', 'mono'], ['question', 'long'], ['category', 'text'],
+  ['urgency', 'pill'], ['sentiment', 'pill'], ['language', 'text'], ['confidence', 'mono'], ['kb_match', 'pill'], ['handling', 'pill'], ['status', 'pill'],
+  ['route_reason', 'long'], ['open_reason', 'text'], ['sla_deadline', 'time'], ['sla_alerted', 'pill'], ['first_response_at', 'time'], ['reply', 'long']];
+const fmtTime = v => {
+  if (!v) return '';
+  const d = new Date(String(v).replace(' | ', 'T'));
+  return isNaN(d) ? String(v) : d.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 };
-function openTranscript(id, ch, txt) {
-  $('#modalTitle').textContent = `${id} · ${ch}`;
-  $('#modalBody').textContent = txt || '—';
-  $('#chatModal').classList.add('show');
-}
 function renderData(d) {
   const k = d.kpis || {}, labels = t('kl').split('|');
-  const avgAuto = k.avg_auto_sec != null ? (k.avg_auto_sec < 60 ? k.avg_auto_sec + 's' : Math.round(k.avg_auto_sec / 60) + 'm') : '—';
-  const vals = [k.total ?? 0, k.open ?? 0, k.closed ?? 0, k.auto ?? 0, k.human ?? 0, k.senior ?? 0, avgAuto];
-  $('#kpis').replaceChildren(...labels.map((l, i) => { const x = mk('div', 'kpi'); x.append(mk('b', null, vals[i]), mk('span', null, l)); return x; }));
+  const vals = [k.total, k.open, k.closed, k.auto, k.human, k.senior];
+  $('#kpis').replaceChildren(...labels.map((l, i) => { const x = mk('div', 'kpi'); x.append(mk('b', null, vals[i] ?? 0), mk('span', null, l)); return x; }));
   const tb = mk('table'), hr = mk('tr'); t('th').split('|').forEach(x => hr.append(mk('th', null, x))); tb.append(hr);
   const rows = d.tickets || [];
-  if (!rows.length) { const tr = mk('tr'); tr.append(mk('td', null, t('noTickets'))); tb.append(tr); }
+  if (!rows.length) { const tr = mk('tr'), td = mk('td', null, t('noTickets')); td.colSpan = COLS.length; tr.append(td); tb.append(tr); }
   rows.forEach(r => {
     const tr = mk('tr');
-    const normCh = r.channel === 'email' ? 'gmail' : (r.channel || '');
-    const logText = r.web_chat || r.reply || '';
-    const cols = [
-      r.ticket_id,
-      r.created_at,
-      normCh,
-      r.customer_name || '—',
-      r.customer_email || '—',
-      r.category || '—',
-      r.urgency,
-      r.sentiment,
-      r.handling,
-      r.status,
-      logText,
-      r.sla_deadline || '—'
-    ];
-    cols.forEach((v, i) => {
-      const td = mk('td');
-      if (i === 10) {
-        if (logText) {
-          const btn = mk('button', 'view-btn', t('viewLog'));
-          btn.type = 'button';
-          btn.onclick = () => openTranscript(r.ticket_id, normCh, logText);
-          td.append(btn);
-        } else td.textContent = '—';
-      } else if ([2, 6, 7, 8, 9].includes(i) && v) {
-        td.append(mk('span', 'pill ' + (PILL[v] || ''), v));
-      } else {
-        td.textContent = v || '—';
-      }
+    COLS.forEach(([f, kind]) => {
+      const v = r[f] ?? '', td = mk('td');
+      if (kind === 'pill' && v) td.append(mk('span', 'pill ' + (PILL[v] || ''), v));
+      else if (kind === 'long') { td.className = 'long'; td.dir = 'auto'; td.title = v; td.append(mk('span', 'clip', v)); }
+      else if (kind === 'time') { td.className = 'mono'; td.textContent = fmtTime(v); td.title = v; }
+      else { if (kind === 'mono') td.className = 'mono'; td.textContent = v; }
       tr.append(td);
     });
     tb.append(tr);
   });
   $('#tTickets').replaceChildren(tb);
 }
-async function checkStatus(force) {
-  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 12000);
-  try {
-    const res = await fetch(CONFIG.STATUS_WEBHOOK_URL, {
-      method: 'POST', cache: 'no-store', signal: ctrl.signal,
-      headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
-      body: JSON.stringify({ action: 'status' })
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const d = await res.json();
-    if (!d || d.ok !== true) throw new Error('bad');
-    setStatus(true, force);
-  } catch (e) {
-    setStatus(false, force);
-  } finally {
-    clearTimeout(timer);
-  }
+async function loadData() {
+  try { const d = await api({ action: 'data' }, 20000); if (!d || d.ok !== true) throw new Error('bad'); lastData = d; renderData(d); setStatus(true); }
+  catch (e) { setStatus(false); }
 }
-$('#status').addEventListener('click', () => {
-  $('#status').textContent = 'CHECKING'; $('#status').className = 'badge';
-  checkStatus(true);
-});
+$('#status').addEventListener('click', () => { $('#status').textContent = 'CHECKING'; $('#status').className = 'badge'; loadData(); });
 $('#langBtn').addEventListener('click', () => { if (lastData) renderData(lastData); });
 // No polling: refresh data only on page load or after a user action.
 
@@ -748,65 +653,32 @@ const goChat = () => { showTab('chat'); $('#contact').scrollIntoView({ behavior:
 const form = $('#ticketForm'), msg = $('#fMsg'), counter = $('#counter');
 msg.addEventListener('input', () => counter.textContent = `${msg.value.length} / 2000`);
 const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-form.addEventListener('submit', e => {
+form.addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('#fName').value.trim(), email = $('#fEmail').value.trim(), message = msg.value.trim();
   const checks = [[$('#fName'), name.length >= 2], [$('#fEmail'), emailOk(email)], [msg, message.length >= 10]];
   checks.forEach(([el, ok]) => el.closest('.field').classList.toggle('invalid', !ok));
   if (checks.some(([, ok]) => !ok) || $('#fHp').value) return;
-  const errBox = $('#formError');
-  errBox.classList.remove('show');
-
-  // 1. Instantly show "Ticket received" AND insert initial open row (with Name & Email) into the website table
-  const localTicketId = 'T-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
-  const nowIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19) + '+02:00';
-  $('#ticketId').textContent = `${t('ticket')}: ${localTicketId}`;
-  $('#success').classList.add('show');
-  form.reset();
-  $('#fName').value = name;
-  $('#fEmail').value = email;
-  counter.textContent = '0 / 2000';
-
-  upsertDemoTicket({
-    ticket_id: localTicketId,
-    created_at: nowIso,
-    channel: 'web_form',
-    customer_name: name,
-    customer_email: email,
-    category: '—',
-    urgency: '',
-    sentiment: '',
-    handling: 'Pending...',
-    status: 'open',
-    reply: '',
-    sla_deadline: '—'
-  });
-  replay([
-    { node: 'Webhook', done: 1 },
-    { node: 'Open a ticket (status: open)', done: 1 },
-    { node: 'Classify & Support Agent (running...)', done: 0 }
-  ], 'form · ' + localTicketId);
-
-  // 2. When the n8n workflow finishes, update the exact row in the website table with the real classification & reply!
-  api({ action: 'form', channel: 'web_form', ticket_id: localTicketId, name, email, message }, 600000)
-    .then(r => {
-      if (r && r.ticket) {
-        upsertDemoTicket({
-          ...r.ticket,
-          customer_name: r.ticket.customer_name || name,
-          customer_email: r.ticket.customer_email || email
-        });
-      }
-      if (r && r.execute) replay(r.execute, 'form · ' + localTicketId);
-    })
-    .catch(() => {});
+  const btn = $('#submitBtn'), errBox = $('#formError');
+  btn.disabled = true; btn.classList.add('loading'); errBox.classList.remove('show');
+  try {
+    const r = await api({ action: 'form', channel: 'web_form', name, email, message });
+    if (r.ok === false) { errBox.textContent = r.output || t('formErr'); errBox.classList.add('show'); setStatus(true); return; }
+    $('#ticketId').textContent = `${t('ticket')}: ${r.ticket_id || '—'}`;
+    $('#success').classList.add('show'); form.reset(); counter.textContent = '0 / 2000';
+    replay(r.execute, 'form · ' + (r.ticket_id || '')); setStatus(true); loadData();
+  } catch (err) { errBox.textContent = t('formErr'); errBox.classList.add('show'); setStatus(false); }
+  finally { btn.disabled = false; btn.classList.remove('loading'); }
 });
 form.querySelectorAll('input,textarea').forEach(el => el.addEventListener('input', () => el.closest('.field')?.classList.remove('invalid')));
 $('#newTicket').addEventListener('click', () => $('#success').classList.remove('show'));
 
-/* ====================== CHAT (whole chat = one ticket) ====================== */
+/* ====================== CHAT (one ticket per question; one AI memory per chat session) ====================== */
 const body = document.body, chatBody = $('#chatBody'), chatInput = $('#chatInput'), sendBtn = $('#sendBtn'), qa = $('#qa');
-let user = null, ticketId = '', stage = 'none', pendingQuestion = '';
+let user = null, pendingQuestion = '', lastQuestion = '', chatActive = false, idleTimer = null;
+let chatLang = null;   // language of the conversation (from the customer's last message); null = page language
+const tc = k => T[chatLang || lang][k];
+const detectLang = s => /[\u0600-\u06FF]/.test(s) ? 'ar' : /[A-Za-z]/.test(s) ? 'en' : null;
 function addMsg(type, text, meta) {
   const el = mk('div', 'msg ' + type, text); el.dir = 'auto';
   if (meta) el.append(mk('span', 'meta', meta));
@@ -818,15 +690,31 @@ function typing(on) {
   if (!on && el) el.remove();
 }
 const time = () => new Date().toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
-function showQA(kind, msgLang) {
+
+// ---- end of a conversation: thank you + new session (the AI memory starts fresh)
+function endChat(msgKey) {
+  clearTimeout(idleTimer); showQA('');
+  if (msgKey) addMsg('bot', tc(msgKey));
+  sessionId = newId(); lastQuestion = ''; chatActive = false; chatLang = null;
+}
+function armIdle() {
+  clearTimeout(idleTimer);
+  if (chatActive && !busy) idleTimer = setTimeout(() => endChat('byeIdle'), CONFIG.INACTIVITY_MS);
+}
+chatInput.addEventListener('input', armIdle);
+
+function showQA(kind) {
   qa.replaceChildren(); qa.classList.remove('show'); if (!kind) return;
-  const L = T[msgLang] || T[lang];
-  const opts = kind === 'help'
-    ? [[L.yes, 'yes'], [L.no, 'no']]
-    : (kind === 'senior_consent'
-        ? [[L.seniorYes, 'yes'], [L.seniorNo, 'no']]
-        : [[L.moreYes, 'yes'], [L.moreNo, 'no']]);
-  opts.forEach(([label, ans]) => { const b = mk('button', null, label); b.type = 'button'; b.onclick = () => send('', ans, label); qa.append(b); });
+  const opts = [[tc('moreYes'), 'yes'], [tc('moreNo'), 'no']];
+  opts.forEach(([label, ans]) => {
+    const b = mk('button', null, label); b.type = 'button';
+    b.onclick = () => {
+      showQA(''); addMsg('user', label, time());
+      if (ans === 'yes') { addMsg('bot', tc('askAway')); armIdle(); chatInput.focus(); }
+      else endChat('bye');
+    };
+    qa.append(b);
+  });
   qa.classList.add('show');
 }
 document.querySelectorAll('[data-open-chat]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); goChat(); }));
@@ -839,7 +727,7 @@ $('#chatIntro').addEventListener('submit', e => {
   n.style.borderColor = okN ? '' : 'var(--err)'; m.style.borderColor = okE ? '' : 'var(--err)';
   if (!okN || !okE) return;
   user = { name: n.value.trim(), email: m.value.trim() };
-  body.classList.add('chat-ready'); $('#newChatBtn').hidden = false;
+  body.classList.add('chat-ready');
   addMsg('bot', t('greet')(user.name.split(' ')[0]));
   if (pendingQuestion) { send(pendingQuestion); pendingQuestion = ''; }
   else {
@@ -849,120 +737,42 @@ $('#chatIntro').addEventListener('submit', e => {
   }
   chatInput.focus();
 });
-async function send(text, answer, label) {
+async function send(text) {
   text = (text || '').trim();
-  if ((!text && !answer) || busy || !user || !online) return;
-  busy = true; sendBtn.disabled = true; showQA(''); $('.chips')?.remove();
-  addMsg('user', answer ? label : text, time());
+  if (!text || busy || !user || !online) return;
+  busy = true; sendBtn.disabled = true; clearTimeout(idleTimer); showQA(''); $('.chips')?.remove();
+  chatActive = true;
+  chatLang = detectLang(text) || chatLang;
+  addMsg('user', text, time());
   chatInput.value = ''; chatInput.style.height = '';
   typing(true);
-  const isNewChatTicket = (!ticketId || stage === 'none' || stage === 'ended' || stage === 'ask_more') && !answer;
-  if (isNewChatTicket) {
-    ticketId = 'T-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
-    stage = 'none';
-    const nowIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19) + '+02:00';
-    upsertDemoTicket({
-      ticket_id: ticketId,
-      created_at: nowIso,
-      channel: 'web_chat',
-      customer_name: user.name,
-      customer_email: user.email,
-      category: '—',
-      urgency: '',
-      sentiment: '',
-      handling: 'Pending...',
-      status: 'open',
-      web_chat: `[${hms().slice(0,5)}] 👤 Customer: ${text}`,
-      sla_deadline: '—'
-    });
-  }
   try {
+    // every question = a NEW ticket; the session id keeps the AI memory; the previous question helps the classifier
     const r = await api({ action: 'chat', channel: 'web_chat', name: user.name, email: user.email,
-      message: text || answer, ticket_id: ticketId, stage, answer: answer || '' });
+      message: text, prev_question: lastQuestion });
     typing(false);
-    if (typeof r.ticket_id === 'string') ticketId = r.ticket_id;
-    if (r.stage) stage = r.stage;
-    addMsg('bot', r.output || t('netErr'), (r.ticket_id ? `${t('ticket')} ${r.ticket_id} · ` : '') + time());
-    showQA(r.buttons, r.language);
-    if (r.ticket) {
-      upsertDemoTicket({
-        ...r.ticket,
-        customer_name: r.ticket.customer_name || user.name,
-        customer_email: r.ticket.customer_email || user.email
-      });
+    if (r.ok === false) { addMsg('bot', r.output || t('netErr')); chatInput.value = text; }
+    else {
+      lastQuestion = text;
+      addMsg('bot', r.output || t('netErr'), (r.ticket_id ? `${t('ticket')} ${r.ticket_id} · ` : '') + time());
+      showQA(r.buttons);
+      replay(r.execute, 'chat · ' + (r.route || 'reply'));
     }
-    replay(r.execute, 'chat · ' + (r.action || 'reply'));
-    setStatus(true);
-  } catch (err) { typing(false); addMsg('bot', t('netErr')); }
-  finally { busy = false; sendBtn.disabled = !online; chatInput.focus(); }
+    setStatus(true); loadData();
+  } catch (err) {
+    typing(false);
+    const m = addMsg('bot', t('netErr'));
+    const b = mk('button', 'retry', t('retry')); b.type = 'button';
+    b.onclick = () => { b.remove(); chatBody.lastChild === m && m.remove(); chatBody.lastChild?.classList.contains('user') && chatBody.lastChild.remove(); loadData().then(() => send(text)); };
+    m.append(document.createElement('br'), b);
+    chatInput.value = text; setStatus(false);
+  }
+  finally { busy = false; sendBtn.disabled = !online; armIdle(); chatInput.focus(); }
 }
 $('#chatForm').addEventListener('submit', e => { e.preventDefault(); send(chatInput.value); });
 chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(chatInput.value); } });
 chatInput.addEventListener('input', () => { chatInput.style.height = 'auto'; chatInput.style.height = Math.min(chatInput.scrollHeight, 110) + 'px'; });
-
-/* ====================== V.6 CONTROLS (NEW CHAT, WEBHOOK URL, MODAL) ====================== */
-$('#newChatBtn').addEventListener('click', () => {
-  if (busy) return;
-  ticketId = '';
-  stage = 'none';
-  showQA('');
-  addMsg('note', '── ' + t('newChatNote') + ' ──');
-  chatInput.focus();
-});
-$('#cfgBtn').addEventListener('click', () => {
-  $('#statusUrlBar').classList.remove('show');
-  $('#urlInput').value = CONFIG.WEBHOOK_URL;
-  $('#urlBar').classList.toggle('show');
-});
-$('#urlSave').addEventListener('click', () => {
-  const val = $('#urlInput').value.trim();
-  if (val) {
-    CONFIG.WEBHOOK_URL = val;
-    try { localStorage.setItem('rahhal_webhook_url', val); } catch (e) {}
-  }
-  $('#urlBar').classList.remove('show');
-});
-$('#statusCfgBtn').addEventListener('click', () => {
-  $('#urlBar').classList.remove('show');
-  $('#statusUrlInput').value = CONFIG.STATUS_WEBHOOK_URL;
-  $('#statusUrlBar').classList.toggle('show');
-});
-$('#statusUrlSave').addEventListener('click', () => {
-  const val = $('#statusUrlInput').value.trim();
-  if (val) {
-    CONFIG.STATUS_WEBHOOK_URL = val;
-    try { localStorage.setItem('rahhal_status_webhook_url', val); } catch (e) {}
-  }
-  $('#statusUrlBar').classList.remove('show');
-  $('#status').textContent = 'CHECKING'; $('#status').className = 'badge';
-  checkStatus(true);
-});
-$('#resetDemoBtn').addEventListener('click', () => {
-  if (busy) return;
-  demoTickets = [];
-  refreshDemoTable();
-  runs = 0; token++;
-  $('#log').replaceChildren();
-  $('#runState').textContent = online ? 'IDLE' : 'OFFLINE';
-  user = null; ticketId = ''; stage = 'none'; pendingQuestion = '';
-  chatBody.replaceChildren();
-  showQA('');
-  body.classList.remove('chat-ready');
-  $('#newChatBtn').hidden = true;
-  $('#cName').value = ''; $('#cEmail').value = '';
-  form.reset(); counter.textContent = '0 / 2000';
-  $('#success').classList.remove('show');
-  $('#formError').classList.remove('show');
-});
-$('#modalClose').addEventListener('click', () => $('#chatModal').classList.remove('show'));
-$('#chatModal').addEventListener('click', e => { if (e.target.id === 'chatModal') $('#chatModal').classList.remove('show'); });
-
-setStatus(false, true);
-refreshDemoTable();
-checkStatus(false);
-
-
-
+setStatus(false); loadData();
 
 /* ====================== UI EFFECTS ====================== */
 const header = document.getElementById('top');
@@ -979,8 +789,14 @@ for (let i = 0; i < 110; i++) {
   stars.appendChild(s);
 }
 document.getElementById('yr').textContent = new Date().getFullYear();
+function setMailLinks() {
+  const href = 'mailto:' + CONFIG.SUPPORT_EMAIL + '?subject=' + encodeURIComponent(CONFIG.EMAIL_SUBJECT_TAG + ' - ' + t('mailSubject'));
+  $('#mailLink').href = href; $('#mailFoot').href = href; $('#mailFoot').textContent = CONFIG.SUPPORT_EMAIL;
+}
+$('#langBtn').addEventListener('click', setMailLinks);
 document.getElementById('demoBadge').hidden = true;
 applyLang();
+setMailLinks();
 </script>
 </body>
 </html>
