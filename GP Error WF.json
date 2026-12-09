@@ -1,0 +1,703 @@
+{
+  "name": "GP Error WF",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "eb4ec28a-2217-40c1-b004-6148be3a0ead",
+      "name": "Every 30 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -64,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 366457189,
+          "mode": "list",
+          "cachedResultName": "tickets_log"
+        },
+        "options": {}
+      },
+      "id": "a43285a9-93c4-49e0-8475-83f296f2219c",
+      "name": "Read Tickets SLA",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        160,
+        144
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse every timestamp format that may exist in the sheet.\n// New rows: ISO-8601 with offset, e.g. 2026-12-07T02:55:00+02:00\n// Older rows: \"2026-12-07 | 15:32\" (Cairo time) and \"2026-12-07 15:32:18\" (Cairo time)\nconst TZ = 'Africa/Cairo';\nconst ts = (v) => {\n  if (v === undefined || v === null || v === '') return NaN;\n  const s = String(v).trim();\n  let d = DateTime.fromISO(s, { zone: TZ, setZone: true });\n  if (d.isValid) return d.toMillis();\n  d = DateTime.fromFormat(s.replace(/\\s*\\|\\s*/, ' '), 'yyyy-MM-dd HH:mm', { zone: TZ });\n  if (d.isValid) return d.toMillis();\n  d = DateTime.fromFormat(s, 'yyyy-MM-dd HH:mm:ss', { zone: TZ });\n  return d.isValid ? d.toMillis() : NaN;\n};\n\n// Open tickets that used 75%+ of the time to SLA, or are already breached. Each level alerts only once.\nconst MAX_AGE_DAYS = 7;                       // ignore old leftovers (test rows)\nconst now = Date.now();\nconst out = [];\nfor (const i of $input.all()) {\n  const t = i.json;\n  if (String(t.status || '').toLowerCase() !== 'open') continue;\n  const created = ts(t.created_at);\n  if (!created) continue;\n  if (now - created > MAX_AGE_DAYS * 864e5) continue;\n  let sla = ts(t.sla_deadline);\n  if (!sla) sla = created + 4 * 3600e3;       // not classified yet -> default 4 hours\n  if (sla <= created) continue;\n  const used = (now - created) / (sla - created);\n  const level = used >= 1 ? 'breached' : used >= 0.75 ? 'warning' : '';\n  if (!level) continue;\n  const already = String(t.sla_alerted || '').toLowerCase();\n  if (already === 'breached' || already === level) continue;\n  out.push({ json: { ...t, used_pct: Math.round(used * 100), breached: level === 'breached', alert_level: level } });\n}\nreturn out;\n"
+      },
+      "id": "e41a74c8-b779-4d8d-aa98-5ce3db6fc446",
+      "name": "Find Near SLA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CJN2PDE77",
+          "mode": "list",
+          "cachedResultName": "senior-support"
+        },
+        "text": "=:warning: *SLA {{ $json.breached ? 'BREACHED' : 'at risk' }}* `{{ $json.ticket_id }}` ({{ $json.used_pct }}% used)\n*Why open:* {{ $json.open_reason || 'unknown' }} | {{ $json.category || 'not classified' }} | urgency {{ $json.urgency || '-' }} | {{ $json.channel }} | {{ $json.customer_email }} | deadline {{ $json.sla_deadline }}",
+        "otherOptions": {}
+      },
+      "id": "311beb5d-3064-4b76-9c21-a9a2e874901c",
+      "name": "Slack SLA Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        608,
+        144
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "bb49d492-889a-46d6-b76e-7474f7d3ec88",
+      "name": "Daily 9AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -64,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 366457189,
+          "mode": "list",
+          "cachedResultName": "tickets_log"
+        },
+        "options": {}
+      },
+      "id": "a968f46a-a2d2-4327-b8f1-73d385f0b246",
+      "name": "Read Tickets Daily",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        160,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse every timestamp format that may exist in the sheet.\n// New rows: ISO-8601 with offset, e.g. 2026-12-07T02:55:00+02:00\n// Older rows: \"2026-12-07 | 15:32\" (Cairo time) and \"2026-12-07 15:32:18\" (Cairo time)\nconst TZ = 'Africa/Cairo';\nconst ts = (v) => {\n  if (v === undefined || v === null || v === '') return NaN;\n  const s = String(v).trim();\n  let d = DateTime.fromISO(s, { zone: TZ, setZone: true });\n  if (d.isValid) return d.toMillis();\n  d = DateTime.fromFormat(s.replace(/\\s*\\|\\s*/, ' '), 'yyyy-MM-dd HH:mm', { zone: TZ });\n  if (d.isValid) return d.toMillis();\n  d = DateTime.fromFormat(s, 'yyyy-MM-dd HH:mm:ss', { zone: TZ });\n  return d.isValid ? d.toMillis() : NaN;\n};\n\nconst BASELINE_MIN = null;                    // average first-response time BEFORE automation, in minutes (fill in for the before/after line)\nconst rows = $input.all().map(i => i.json).filter(r => r.ticket_id);\nconst now = Date.now();\nconst since = now - 24 * 3600e3;\nconst d = rows.filter(r => { const c = ts(r.created_at); return c && c >= since; });\nconst h = r => String(r.handling || '').toLowerCase();\nconst auto = d.filter(r => h(r) === 'auto reply' || h(r) === 'auto');\nconst accepted = d.filter(r => h(r) === 'human accepted');\nconst edited = d.filter(r => ['human edited', 'human rewrote', 'human rejected'].includes(h(r)));\nconst senior = d.filter(r => h(r) === 'senior');\nconst isOpen = r => String(r.status || '').toLowerCase() === 'open';\nconst mins = list => list.map(r => (ts(r.first_response_at) - ts(r.created_at)) / 60000).filter(x => Number.isFinite(x) && x >= 0);\nconst avgOf = list => { const m = mins(list); return m.length ? Math.round(m.reduce((a, b) => a + b, 0) / m.length) : 'n/a'; };\nconst pastSla = d.filter(r => { if (!isOpen(r)) return false; const s = ts(r.sla_deadline); return s && s < now; }).length;\nconst notInFaq = d.filter(r => String(r.kb_match || '').toLowerCase() === 'none').length;\nconst all = avgOf(d);\nlet text = `:bar_chart: *Daily ticket summary (last 24h)*\nTotal: ${d.length}\nAuto replies: ${auto.length}\nHuman approved: ${accepted.length} | Human edited: ${edited.length}\nSenior: ${senior.length}\nOpen: ${d.filter(isOpen).length} | Closed: ${d.filter(r => !isOpen(r)).length}\nOpen past SLA: ${pastSla}\nNot in FAQ: ${notInFaq}\nAvg first response (min): all ${all} | auto ${avgOf(auto)} | human ${avgOf(accepted.concat(edited))} | senior ${avgOf(senior)}`;\nif (BASELINE_MIN && typeof all === 'number') {\n  text += `\\nBefore automation: ${BASELINE_MIN} min -> now ${all} min (${Math.round((1 - all / BASELINE_MIN) * 100)}% faster)`;\n}\nconst report = {\n  date: DateTime.now().setZone(TZ).toFormat('yyyy-MM-dd'),\n  total: d.length, auto: auto.length, human_accepted: accepted.length, human_edited: edited.length, senior: senior.length,\n  open: d.filter(isOpen).length, open_past_sla: pastSla, avg_response_min: all, not_in_faq: notInFaq\n};\nreturn [{ json: { text, report } }];\n"
+      },
+      "id": "0d76d685-4553-4cab-b042-4310c006e7ba",
+      "name": "Build Daily Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CQ3UMQKQC",
+          "mode": "list",
+          "cachedResultName": "support-drafts"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "6c2df5ff-9d25-448c-b069-5a65799ce384",
+      "name": "Slack Daily Summary",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        608,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 366457189,
+          "mode": "list",
+          "cachedResultName": "tickets_log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ticket_id": "={{ $('Find Near SLA').item.json.ticket_id }}",
+            "sla_alerted": "={{ $('Find Near SLA').item.json.alert_level }}"
+          },
+          "matchingColumns": [
+            "ticket_id"
+          ],
+          "schema": [
+            {
+              "id": "ticket_id",
+              "displayName": "ticket_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sla_alerted",
+              "displayName": "sla_alerted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "fd493d89-2c16-494d-a74d-834704d12283",
+      "name": "Mark SLA Alerted",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        832,
+        144
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 20344603,
+          "mode": "list",
+          "cachedResultName": "Daily Reports"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $('Build Daily Summary').item.json.report.date }}",
+            "total": "={{ $('Build Daily Summary').item.json.report.total }}",
+            "auto": "={{ $('Build Daily Summary').item.json.report.auto }}",
+            "human_accepted": "={{ $('Build Daily Summary').item.json.report.human_accepted }}",
+            "human_edited": "={{ $('Build Daily Summary').item.json.report.human_edited }}",
+            "senior": "={{ $('Build Daily Summary').item.json.report.senior }}",
+            "open": "={{ $('Build Daily Summary').item.json.report.open }}",
+            "open_past_sla": "={{ $('Build Daily Summary').item.json.report.open_past_sla }}",
+            "avg_response_min": "={{ $('Build Daily Summary').item.json.report.avg_response_min }}",
+            "not_in_faq": "={{ $('Build Daily Summary').item.json.report.not_in_faq }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "auto",
+              "displayName": "auto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "human_accepted",
+              "displayName": "human_accepted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "human_edited",
+              "displayName": "human_edited",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "senior",
+              "displayName": "senior",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "open",
+              "displayName": "open",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "open_past_sla",
+              "displayName": "open_past_sla",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "avg_response_min",
+              "displayName": "avg_response_min",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "not_in_faq",
+              "displayName": "not_in_faq",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Save Daily Report",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        608,
+        528
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "id": "294a8687-5678-4de0-a761-2ed7d95aa5f2"
+    },
+    {
+      "parameters": {},
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -128
+      ],
+      "id": "8728922f-795d-4171-a749-92335f7fbb7d"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build a short Slack message for any failed execution of the support workflow\nconst e = $json.execution || {};\nconst w = $json.workflow || {};\nconst er = e.error || {};\nconst node = e.lastNodeExecuted || (er.node && er.node.name) || 'unknown node';\nconst msg = String(er.message || er.description || 'no message').slice(0, 500);\nconst text = `:rotating_light: *Workflow error*\\n*Workflow:* ${w.name || w.id || '?'}\\n*Failed node:* ${node}\\n*Error:* ${msg}\\n*Mode:* ${e.mode || '?'}` +\n  (e.url ? `\\n*Open execution:* ${e.url}` : '') +\n  `\\nIf this was a customer ticket, check the sheet: it may still be open (the SLA check will also flag it).`;\nreturn [{ json: { text } }];\n"
+      },
+      "name": "Build Error Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        -192
+      ],
+      "id": "733d6cbf-784c-49cf-a7ba-5067088ae930"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CJN2PDE77",
+          "mode": "list",
+          "cachedResultName": "senior-support"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "name": "Slack Error Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        384,
+        -192
+      ],
+      "id": "eaa61c78-4323-49ac-b2e3-bb4f0d425138",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "content": "## Error alerts\nIn the MAIN workflow: Settings > Error workflow > select this workflow.\nAny failed run posts the node, the error and a link to the execution in senior-support.",
+        "height": 156,
+        "width": 1200,
+        "color": 3
+      },
+      "name": "Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -368
+      ],
+      "id": "61e8268a-2599-4f38-be64-049a3fb9c55d"
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $json.execution || {}, wf = $json.workflow || {};\nreturn [{ json: { time: $now.setZone('Africa/Cairo').toFormat('yyyy-MM-dd HH:mm'), workflow: wf.name ||\n'', node: e.lastNodeExecuted || $json.trigger?.node?.name || '',\nmessage: String(e.error?.message || $json.trigger?.error?.message || 'Unknown error').slice(0, 400),\nexecution_url: e.url || '' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        -32
+      ],
+      "id": "a2f2303f-4cf7-4897-b3f4-6b90e69624b7",
+      "name": "Error Row"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 412628904,
+          "mode": "list",
+          "cachedResultName": "Errors"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "execution_url",
+              "displayName": "execution_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        -32
+      ],
+      "id": "acc92ea1-f8be-42bb-ae23-59db04c91b5e",
+      "name": "Log Error",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_CHATID",
+        "text": "={{ '⚠️ \"Rahhal Travel V.5 (Soli)\" error in ' + $('Error Row').first().json.workflow + ' → ' + $('Error Row').first().json.node + '\\n' + $('Error Row').first().json.message + '\\n' + $('Error Row').first().json.execution_url }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": []
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        608,
+        -32
+      ],
+      "id": "43fa3881-43bd-4695-bd8b-f801d3285077",
+      "name": "Alert Team",
+      "notes": "المفروض يبقى شات تانى، بس بما إننا بنتست: خليها فى نفس الشات"
+    }
+  ],
+  "connections": {
+    "Every 30 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Read Tickets SLA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Tickets SLA": {
+      "main": [
+        [
+          {
+            "node": "Find Near SLA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Near SLA": {
+      "main": [
+        [
+          {
+            "node": "Slack SLA Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack SLA Alert": {
+      "main": [
+        [
+          {
+            "node": "Mark SLA Alerted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 9AM": {
+      "main": [
+        [
+          {
+            "node": "Read Tickets Daily",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Tickets Daily": {
+      "main": [
+        [
+          {
+            "node": "Build Daily Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Daily Summary": {
+      "main": [
+        [
+          {
+            "node": "Slack Daily Summary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Save Daily Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Build Error Message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Error Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Error Message": {
+      "main": [
+        [
+          {
+            "node": "Slack Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Row": {
+      "main": [
+        [
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Error": {
+      "main": [
+        [
+          {
+            "node": "Alert Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": []
+}
